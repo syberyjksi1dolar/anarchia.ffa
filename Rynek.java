@@ -107,19 +107,8 @@ public final class Rynek {
 		}
 	}
 
-	private static final List<Bot> BOTY = List.of(
-			// Kowalski: solidny rzemieślnik, płaci uczciwie za metale i narzędzia.
-			new Bot("Bot_Kowalski", 1.6, 0.45, 3000, 120, "iron", "copper", "coal", "ingot", "pickaxe", "sword", "shield"),
-			// Zosia: kolekcjonerka, płaci najwięcej, ale rzadko kupuje i tylko rzadkie rzeczy.
-			new Bot("Bot_Zosia", 2.4, 0.15, 6000, 200, "diamond", "emerald", "dragon", "quartz", "lapis", "ominous"),
-			// Gruby: oportunista, bierze tylko okazje (cena prawie jak w skupie), ale ma najgrubszy portfel.
-			new Bot("Bot_Gruby", 1.1, 0.60, 12000, 400),
-			// Alchemik: mikstury, kule i dziwne składniki.
-			new Bot("Bot_Alchemik", 1.9, 0.30, 2500, 90, "potion", "charge", "slime", "breath", "bottle", "redstone", "pufferfish"),
-			// Kapitan: zaopatrzenie wyprawy, drewno, jedzenie, kamień, strzały.
-			new Bot("Bot_Kapitan", 1.4, 0.50, 2000, 100, "log", "apple", "arrow", "cobble", "bucket", "table", "web"),
-			// Szalony: kupuje impulsywnie i potrafi zapłacić krocie, ale ma mały budżet.
-			new Bot("Bot_Szalony", 3.0, 0.20, 800, 60, "tnt", "fire", "charge", "snowball"));
+	/** Dawne boty-kupcy z wirtualnym budżetem wyłączone: handlują teraz boty-gracze (BotRynek). */
+	private static final List<Bot> BOTY = List.of();
 
 	/** Popyt na przedmiot (0,6-1,6): dryfuje w czasie i spada po zakupach. */
 	private static final Map<String, Double> POPYT = new HashMap<>();
@@ -128,7 +117,7 @@ public final class Rynek {
 	}
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve("anarchia_ffa_rynek.json");
+		return WorldData.file("anarchia_ffa_rynek.json");
 	}
 
 	private static void load() {
@@ -269,6 +258,23 @@ public final class Rynek {
 			if (BuiltInRegistries.ITEM.getKey(item).getPath().equals(path)) {
 				return item;
 			}
+		}
+		return null;
+	}
+
+	/** Losowa eventówka (stała albo zużywalna); null, gdy żadna nie istnieje w grze. */
+	/** Aktualny popyt na przedmiot (1.0 = normalny); używają go boty do ustalania cen. */
+	static double demandOf(String item) {
+		return POPYT.getOrDefault(item, 1.0);
+	}
+
+	static Item randomEventItem() {
+		List<String> all = new ArrayList<>(EVENT_STALE);
+		all.addAll(EVENT_ZUZYWALNE);
+		Collections.shuffle(all, RNG);
+		for (String p : all) {
+			Item it = itemOf(p);
+			if (it != null) return it;
 		}
 		return null;
 	}
@@ -499,7 +505,7 @@ public final class Rynek {
 
 	private static final String[] SPECJALNE = { "Wszystko", "Serca", "Eventówki (stałe)", "Eventówki (zużywalne)", "Przydatne", "Klucze",
 			"Pety", "Potki" };
-	private static final java.util.Set<String> EVENT_ZUZYWALNE = java.util.Set.of("zatopiony_statek", "platek_sniegu",
+	private static final java.util.Set<String> EVENT_ZUZYWALNE = java.util.Set.of("zatopiony_statek", "zloty_bilet", "platek_sniegu",
 			"czerwony_balon", "parasol", "serce", "blok_widmo", "krew_wampira", "cudowna_latarnia", "bomba_maksima",
 			"wampirze_jablko", "jajko_zmutowanego_creepera", "cieple_mleko", "wata_cukrowa", "piernik", "zatruty_trunek",
 			"splesniala_kanapka", "rozgotowana_kukurydza", "kulka_balwana", "perelka_zamianka", "wilk", "dzialko");
@@ -511,6 +517,12 @@ public final class Rynek {
 			"fajerwerka_wyrzutni", "rozdzka_magika", "wedeczka_perelka", "boski_topor", "rog_koozy");
 	private static final java.util.Set<String> PRZYDATNE = java.util.Set.of("zmianki", "sakiewka", "shulek_boxek",
 			"totem_ulaskawienia", "dynamit");
+
+	/** Czy to eventówka (stała albo zużywalna); boty gubią je po śmierci. */
+	static boolean isEventItem(Item it) {
+		net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it);
+		return "mymod".equals(id.getNamespace()) && (EVENT_STALE.contains(id.getPath()) || EVENT_ZUZYWALNE.contains(id.getPath()));
+	}
 
 	private static boolean specjalne(String path, int f) {
 		return switch (f) {
