@@ -31,18 +31,37 @@ public class ModBlocks {
 					.sound(SoundType.WOOL)
 					.strength(1.0F, 3600000.0F));
 
-	/** Zatopiony Statek: blok wody w szkle ze statkiem w środku, osłabia wszystkich dookoła oprócz właściciela. */
-	public static final Block ZATOPIONY_STATEK = register("zatopiony_statek", ZatopionyStatekBlock::new,
-			BlockBehaviour.Properties.of()
-					.mapColor(MapColor.COLOR_BLUE)
-					.sound(SoundType.GLASS)
-					.strength(1.0F));
 
 	public static final Block BLOK_WIDMO = register("blok_widmo", BlokWidmoBlock::new,
 			BlockBehaviour.Properties.of()
 					.mapColor(MapColor.SNOW)
 					.sound(SoundType.GLASS)
 					.strength(1.0F));
+
+	/** Cudowna Latarnia: twarda jak obsydian, świeci, sama znika po 20 s. */
+	public static final Block CUDOWNA_LATARNIA = register("cudowna_latarnia", CudownaLatarniaBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.GOLD)
+					.sound(SoundType.LANTERN)
+					.requiresCorrectToolForDrops()
+					.lightLevel(state -> 15)
+					.strength(50.0F, 1200.0F));
+
+
+	/** Skrzynie: nie do zniszczenia, otwierane kluczami (SkrzynieManager). */
+	public static final Block SKRZYNIA_RZADKA = register("skrzynia_rzadka", p -> new CrateBlock(p, "rzadka"),
+			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
+					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
+	public static final Block SKRZYNIA_EPICKA = register("skrzynia_epicka", p -> new CrateBlock(p, "epicka"),
+			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
+					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
+	public static final Block SKRZYNIA_ANARCHICZNA = register("skrzynia_anarchiczna", p -> new CrateBlock(p, "anarchiczna"),
+			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
+					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
+	public static final Block SKRZYNIA_PETY = register("skrzynia_pety", p -> new CrateBlock(p, "pety"),
+			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
+					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
+
 
 	public static <T extends Block> T register(String name, Function<BlockBehaviour.Properties, T> factory,
 			BlockBehaviour.Properties properties) {

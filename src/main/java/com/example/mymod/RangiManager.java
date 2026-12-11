@@ -64,6 +64,8 @@ public final class RangiManager {
 	/** Dane gracza zapisywane w pliku. */
 	public static class Data {
 		public String rank = "";
+		/** Do kiedy (ms) trwa ranga; 0 = bezterminowa. */
+		public long rankUntil = 0L;
 		public Map<String, Long> claims = new HashMap<>();
 	}
 
@@ -172,6 +174,32 @@ public final class RangiManager {
 		return ADMINS.contains(p.getName().getString().toLowerCase(Locale.ROOT));
 	}
 
+	/** Podpis rang sprzedawcy (np. "[ADMIN] [TWÓRCA]") do opisu oferty; null, gdy nie ma żadnej rangi. */
+	public static Component sellerRanks(String sellerId, String nick) {
+		net.minecraft.network.chat.MutableComponent out = null;
+		if (isAdminName(nick)) {
+			out = Component.literal("[ADMIN]").withStyle(st -> st.withItalic(false).withBold(true).withColor(ChatFormatting.RED));
+		}
+		Data d = sellerId == null ? null : DATA.get(sellerId);
+		if (d != null && d.rank != null && !d.rank.isEmpty()) {
+			Component r = null;
+			if (TWORCA.equals(d.rank)) {
+				r = Component.literal("[TWÓRCA]").withStyle(st -> st.withItalic(false).withBold(true).withColor(RGB_TWORCA));
+			} else {
+				for (int i = 0; i < RANKS.length; i++) {
+					if (RANKS[i].equals(d.rank)) {
+						final int rgb = RGB[i];
+						r = Component.literal("[" + RANKS[i].toUpperCase(Locale.ROOT) + "]").withStyle(st -> st.withItalic(false).withBold(true).withColor(rgb));
+					}
+				}
+			}
+			if (r != null) {
+				out = out == null ? Component.empty().append(r) : out.append(Component.literal(" ")).append(r);
+			}
+		}
+		return out;
+	}
+
 	/** Czy nick należy do administratora (np. do podpisu sprzedawcy na rynku). */
 	public static boolean isAdminName(String nick) {
 		return nick != null && ADMINS.contains(nick.toLowerCase(Locale.ROOT));
@@ -179,10 +207,22 @@ public final class RangiManager {
 
 	private static boolean isAdmin(CommandSourceStack s) {
 		ServerPlayer p = s.getPlayer();
-		return p == null || ADMINS.contains(p.getName().getString().toLowerCase(Locale.ROOT));
+		return p == null || ADMINS.contains(p.getName().getString().toLowerCase(Locale.ROOT)) || isCreator(p);
 	}
 
 	/** Ranga nad głową, w tabie i przy nicku: drużyna scoreboardu z prefiksem [RANGA]. */
+	/** Zdejmuje czasową rangę, gdy jej czas minął. */
+	private static void expireRank(MinecraftServer server, ServerPlayer p) {
+		Data d = data(p);
+		if (d.rankUntil > 0L && System.currentTimeMillis() >= d.rankUntil) {
+			d.rank = "";
+			d.rankUntil = 0L;
+			save();
+			applyTeam(server, p);
+			p.sendSystemMessage(Component.literal("Twoja czasowa ranga wygasła."));
+		}
+	}
+
 	private static void applyTeam(MinecraftServer server, ServerPlayer p) {
 		var sb = server.getScoreboard();
 		String name = p.getScoreboardName();
@@ -197,7 +237,12 @@ public final class RangiManager {
 			return; // gracz jest w cudzej drużynie, nie ruszamy
 		}
 		int lvl = level(p);
-		String wanted = lvl > 0 ? "rg_" + RANKS[lvl - 1] : (isCreator(p) ? "rg_" + TWORCA : null);
+		boolean creator = isCreator(p);
+		boolean adm = !creator && isAdminPlayer(p);
+		if (adm) {
+			lvl = 0;
+		}
+		String wanted = adm ? "rg_admin" : (lvl > 0 ? "rg_" + RANKS[lvl - 1] : (creator ? "rg_" + TWORCA : null));
 		if (cur != null && (wanted == null || !cur.getName().equals(wanted))) {
 			sb.removePlayerFromTeam(name, cur);
 		}
@@ -208,8 +253,9 @@ public final class RangiManager {
 		if (team == null) {
 			team = sb.addPlayerTeam(wanted);
 		}
-		ChatFormatting color = lvl > 0 ? COLORS[lvl - 1] : ChatFormatting.DARK_PURPLE;
-		Component label = lvl > 0 ? rankName(lvl) : creatorName();
+		ChatFormatting color = adm ? ChatFormatting.RED : (lvl > 0 ? COLORS[lvl - 1] : ChatFormatting.DARK_PURPLE);
+		Component label = adm ? Component.literal("ADMIN").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+				: (lvl > 0 ? rankName(lvl) : creatorName());
 		team.setColor(color);
 		team.setPlayerPrefix(Component.literal("[").withStyle(ChatFormatting.GRAY).append(label)
 				.append(Component.literal("] ").withStyle(ChatFormatting.GRAY)));
@@ -371,7 +417,7 @@ public final class RangiManager {
 			{ { "rzadka", "2" }, { "epicka", "1" } },
 			{ { "rzadka", "5" }, { "epicka", "1" }, { "anarchiczna", "1" } },
 			{ { "rzadka", "5" }, { "epicka", "3" }, { "anarchiczna", "2" } },
-			{ { "rzadka", "5" }, { "epicka", "5" }, { "anarchiczna", "3" }, { "dolarowa", "1" } } };
+			{ { "rzadka", "5" }, { "epicka", "5" }, { "anarchiczna", "3" }, { "pety", "1" } } };
 
 	/** Klucze rangi; tier 0 = TWÓRCA: po 10 kluczy każdego rodzaju. */
 	private static List<ItemStack> keyItems(int tier) {
@@ -528,6 +574,11 @@ public final class RangiManager {
 
 	/** Odbiór rangi z przedmiotu: ustawia rangę i pokazuje na środku ekranu wszystkim napis. */
 	public static boolean claimRank(ServerPlayer p, String r) {
+		return claimRank(p, r, 0);
+	}
+
+	/** Nadaje rangę na {@code days} dni (0 = na zawsze). */
+	public static boolean claimRank(ServerPlayer p, String r, int days) {
 		int tier = tierOf(r);
 		if (tier < 0) {
 			return false;
@@ -538,6 +589,7 @@ public final class RangiManager {
 		}
 		net.minecraft.server.MinecraftServer server = p.level().getServer();
 		data(p).rank = r;
+		data(p).rankUntil = days > 0 ? System.currentTimeMillis() + days * DAY_MS : 0L;
 		save();
 		applyTeam(server, p);
 		Component title = Component.literal("Gracz ").withStyle(ChatFormatting.WHITE)
@@ -571,6 +623,7 @@ public final class RangiManager {
 			return 0;
 		}
 		data(target).rank = r.equals("brak") ? "" : r;
+		data(target).rankUntil = 0L;
 		save();
 		applyTeam(src.getServer(), target);
 		src.sendSuccess(() -> Component.literal("Ustawiono rangę gracza " + playerName + ": " + r), true);
@@ -635,6 +688,19 @@ public final class RangiManager {
 								MyMod.LOGGER.warn("Nie zapisano admina: {}", e.toString());
 							}
 							s.sendSuccess(() -> Component.literal(nick + " jest teraz administratorem."), true);
+							net.minecraft.server.MinecraftServer srv = s.getServer();
+							ServerPlayer tp = srv.getPlayerList().getPlayerByName(nick);
+							if (tp != null) {
+								applyTeam(srv, tp);
+							}
+							Component title = Component.literal("Gracz ").withStyle(ChatFormatting.WHITE)
+									.append(Component.literal(tp != null ? tp.getName().getString() : nick).withStyle(ChatFormatting.YELLOW))
+									.append(Component.literal(" został ").withStyle(ChatFormatting.WHITE))
+									.append(Component.literal("administratorem").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+							for (ServerPlayer o : srv.getPlayerList().getPlayers()) {
+								o.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(10, 70, 20));
+								o.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(title));
+							}
 							return 1;
 						})));
 		d.register(Commands.literal("dajrange")
@@ -654,7 +720,17 @@ public final class RangiManager {
 
 	public static void initialize() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> load());
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> applyTeam(server, handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			expireRank(server, handler.getPlayer());
+			applyTeam(server, handler.getPlayer());
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 200 == 0) {
+				for (ServerPlayer pl : server.getPlayerList().getPlayers()) {
+					expireRank(server, pl);
+				}
+			}
+		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> register(dispatcher));
 
 		// Czat: [RANGA] Nick: wiadomość (tylko gracze z rangą; reszta jak w grze).

@@ -5,29 +5,35 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/**
- * Przedmiot rangi: PPM aktywuje rangę na graczu.
- * Przedmiot jest zużywany tylko wtedy, gdy ranga została faktycznie aktywowana.
- */
-public final class RangaItem extends Item {
+/** Przedmiot rangi: prawy klik nadaje rangę, a na środku ekranu wszystkich pojawia się napis. */
+public class RangaItem extends Item {
 	private final String rank;
+	private final int days;
 
-	public RangaItem(String rank, Properties properties) {
+	public RangaItem(Properties properties, String rank) {
+		this(properties, rank, 0);
+	}
+
+	/** {@code days} &gt; 0: ranga czasowa (wygasa po tylu dniach). */
+	public RangaItem(Properties properties, String rank, int days) {
 		super(properties);
 		this.rank = rank;
+		this.days = days;
 	}
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (!(level instanceof net.minecraft.server.level.ServerLevel) || !(player instanceof ServerPlayer serverPlayer)) {
+		if (level.isClientSide() || !(player instanceof ServerPlayer sp)) {
 			return InteractionResult.SUCCESS;
 		}
-
-		if (RangiManager.activateFromItem(serverPlayer, rank)) {
-			player.getItemInHand(hand).shrink(1);
+		ItemStack stack = player.getItemInHand(hand);
+		if (RangiManager.claimRank(sp, rank, days)) {
+			stack.shrink(1);
+			return InteractionResult.SUCCESS;
 		}
-		return InteractionResult.SUCCESS;
+		return InteractionResult.FAIL;
 	}
 }
