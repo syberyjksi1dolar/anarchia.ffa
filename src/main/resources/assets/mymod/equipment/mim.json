@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mymod:mim"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mymod:mim"
+      }
+    ]
+  }
+}

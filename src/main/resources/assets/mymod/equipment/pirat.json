@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mymod:pirat"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mymod:pirat"
+      }
+    ]
+  }
+}

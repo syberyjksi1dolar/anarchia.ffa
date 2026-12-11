@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mymod:nurek"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mymod:nurek"
+      }
+    ]
+  }
+}
