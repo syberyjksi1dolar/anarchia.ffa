@@ -137,6 +137,16 @@ public final class Opisy {
 				"Prawy klik (tylko gdy nie masz pełnego HP).", "Zużywalna. Cooldown 10 s.");
 		put("zupka_wampira", "Leczy do pełna.",
 				"Prawy klik (tylko gdy nie masz pełnego HP).", "Zużywalna. Cooldown 10 s.");
+		put("pet_aniolek", "Pet: +2 serca.",
+				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
+		put("pet_pudzianek", "Pet: +2 dodatkowych obrażeń.",
+				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
+		put("pet_pedziwiatr", "Pet: stała Szybkość II.",
+				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
+		put("pet_pancernik", "Pet: +10% obrony od wszystkich obrażeń.",
+				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
+		put("pet_glodomorek", "Pet: nigdy nie stajesz się głodny.",
+				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
 		put("cudowna_latarnia", "Po postawieniu dostajesz Siłę II (10 s), Odporność II (20 s) i Regenerację I (20 s).",
 				"Postaw blok.", "Latarnia znika po 20 s.");
 		put("bomba_maksima", "Wysadza obszar 5 x 5 i 3 bloki w dół od klikniętego bloku.",

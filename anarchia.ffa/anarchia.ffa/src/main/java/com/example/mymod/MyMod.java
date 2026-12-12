@@ -100,6 +100,7 @@ public class MyMod implements ModInitializer {
 		ZestawyManager.initialize();
 		ZbrojeHandler.initialize();
 		EnderChestManager.initialize();
+		PetManager.initialize();
 
 		// Zakładka z księgami zaklęć - rejestrowana przed Eventówkami, więc jest przed nimi.
 		CreativeModeTab ksiegiTab = FabricCreativeModeTab.builder()
@@ -164,6 +165,11 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.SAKIEWKA);
 					output.accept(ModItems.KREW_WAMPIRA);
 					output.accept(ModItems.ZUPKA_WAMPIRA);
+					output.accept(ModItems.PET_ANIOLEK);
+					output.accept(ModItems.PET_PUDZIANEK);
+					output.accept(ModItems.PET_PEDZIWIATR);
+					output.accept(ModItems.PET_PANCERNIK);
+					output.accept(ModItems.PET_GLODOMOREK);
 					output.accept(ModItems.CUDOWNA_LATARNIA);
 					output.accept(ModItems.BOMBA_MAKSIMA);
 					output.accept(ModItems.WAMPIRZE_JABLKO);

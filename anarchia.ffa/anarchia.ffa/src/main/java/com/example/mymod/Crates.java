@@ -230,7 +230,11 @@ public final class Crates {
 		add("anarchiczna", "Anarchiczna Skrzynia", ModItems.KLUCZ_ANARCHICZNA, anar);
 		// Pety i kostiumy, które już są w modzie (równe szanse).
 		List<Entry> pets = new ArrayList<>();
-		pets.add(simple(Items.BONE, 1)); // tymczasowo: miejsce na nowe pety (Pet Drakula i Pet Bałwanek usunięte)
+		pets.add(simple(ModItems.PET_ANIOLEK, 1));
+		pets.add(simple(ModItems.PET_PUDZIANEK, 1));
+		pets.add(simple(ModItems.PET_PEDZIWIATR, 1));
+		pets.add(simple(ModItems.PET_PANCERNIK, 1));
+		pets.add(simple(ModItems.PET_GLODOMOREK, 1));
 		add("pety", "Skrzynia Petów", ModItems.KLUCZ_PETY, pets);
 	}
 }

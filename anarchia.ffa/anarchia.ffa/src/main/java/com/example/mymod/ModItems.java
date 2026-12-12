@@ -73,6 +73,21 @@ public class ModItems {
 	public static final Item ZUPKA_WAMPIRA = register("zupka_wampira", KrewWampiraItem::new,
 			new Item.Properties().stacksTo(16));
 
+	public static final Item PET_ANIOLEK = register("pet_aniolek", p -> new PetItem(p, "pet_aniolek"),
+			new Item.Properties().stacksTo(1));
+
+	public static final Item PET_PUDZIANEK = register("pet_pudzianek", p -> new PetItem(p, "pet_pudzianek"),
+			new Item.Properties().stacksTo(1));
+
+	public static final Item PET_PEDZIWIATR = register("pet_pedziwiatr", p -> new PetItem(p, "pet_pedziwiatr"),
+			new Item.Properties().stacksTo(1));
+
+	public static final Item PET_PANCERNIK = register("pet_pancernik", p -> new PetItem(p, "pet_pancernik"),
+			new Item.Properties().stacksTo(1));
+
+	public static final Item PET_GLODOMOREK = register("pet_glodomorek", p -> new PetItem(p, "pet_glodomorek"),
+			new Item.Properties().stacksTo(1));
+
 	public static final Item CUDOWNA_LATARNIA = register("cudowna_latarnia",
 			props -> new CudownaLatarniaItem(ModBlocks.CUDOWNA_LATARNIA, props),
 			new Item.Properties().stacksTo(1));
