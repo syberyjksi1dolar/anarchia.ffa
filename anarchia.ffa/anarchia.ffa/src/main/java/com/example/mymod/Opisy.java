@@ -113,8 +113,6 @@ public final class Opisy {
 				"Uderz przeciwnika.", "Cooldown 50 s (w tym czasie bije normalnie).");
 		put("wodny_trojzab", "Prawy klik: torpeda jak Riptide, ale bez wody. Shift + prawy klik: wystrzał trójzębu, który po trafieniu woła piorun, zadaje 10 HP i podpala wszystko w promieniu 5 bloków.",
 				"Prawy klik albo Shift + prawy klik.", "Nieskończony. Cooldown: torpeda 2 s, wystrzał 2 min.");
-		put("zatopiony_statek", "Przez 10 s wszystkie byty w promieniu 14 bloków (poza tobą) dostają Powolne opadanie II, Zatrucie II i Osłabienie II. Ty dostajesz Siłę I.",
-				"Postaw blok.", "Cooldown stawiania 1 min 30 s. Po restarcie serwera statek przestaje działać.");
 		put("platek_sniegu", "Uderzony byt zamarza na 3 s (nie rusza się ani nie skacze).",
 				"Uderz przeciwnika.", "Cooldown 10 s. Zużywalny: przy użyciu ubywa 1 sztuka.");
 		put("czerwony_balon", "Unosi cię w górę na 10 s (Lewitacja II), a potem opadasz miękko (nie giniesz od upadku).",
@@ -165,13 +163,13 @@ public final class Opisy {
 				"Trzymaj w drugiej ręce.", "");
 		put("piekielny_miecz", "Miecz z Ostrością V. Podpala trafionego na 8 s (także byty odporne na ogień).",
 				"Uderz przeciwnika.", "Niezniszczalny.");
-		put("wata_cukrowa", "Naprawia losowy zniszczony element noszonej zbroi.",
+		put("wata_cukrowa", "Naprawia do pełna całą noszoną zbroję i narzędzia w rękach.",
 				"Prawy klik.", "Zużywalna, bez cooldownu.");
 		put("kroliczy_miecz", "Miecz z Ostrością V i podpaleniem na 4 s. Trafiony nie może skakać przez 6 s.",
 				"Uderz przeciwnika.", "Niezniszczalny. Cooldown efektu 60 s.");
 		put("turbo_trap", "Wykopuje dół 3 x 1 x 10 (szerokość, głębokość, wysokość) z ostrym naciekiem na dnie.",
 				"Prawy klik w blok.", "Cooldown 60 s.");
-		put("lopata_grincha", "Trafiony zamarza na 5 s. Jeśli to gracz, jego kamera obraca się losowo.",
+		put("lopata_grincha", "Trafiony (gracz, bot lub byt) zamarza na 4 s i kręci się wokół własnej osi - pełny obrót 360° co sekundę.",
 				"Uderz przeciwnika.", "Niezniszczalna. Cooldown 30 s.");
 		put("wedka_gwardiana", "Zamiast haczyka wystrzeliwuje Gwardiana na 6 bloków. Trafiony dostaje Powolne Wydobywanie III na 5 s, a Gwardian znika po 5 s.",
 				"Prawy klik.", "Bez cooldownu.");
@@ -199,38 +197,14 @@ public final class Opisy {
 				"Strzelaj jak z łuku.", "Niezniszczalny.");
 		put("anarchia_korona", "Siła III, Odporność IV, Szczęście II, Odporność na ogień i Szybkość IV.",
 				"Załóż na głowę.", "Niezniszczalna.");
-		put("slimowy_wiosna", "Wyrzuca cię w stronę patrzenia: 50% mocy to 4 bloki, 100% to 6 bloków. Przy pełnym naładowaniu trafione byty dostają 5 serc obrażeń.",
-				"Kucaj z przedmiotem w ręce (1,25 s ładowania), a potem prawy klik.", "");
 		put("kulka_balwana", "Trafiony byt dostaje Spowolnienie I i Osłabienie I na 3 s.",
 				"Rzuć jak śnieżkę.", "Bez cooldownu. Zużywalny: przy użyciu ubywa 1 sztuka.");
-		put("wedka_18", "Zwykła wędka. Zwinięcie linki przyciąga cię do haczyka (do bloku albo bytu). Haczyk w graczu zadaje mu 2 serca.",
-				"Zarzuć wędkę, a potem kliknij prawym przyciskiem, żeby zwinąć linkę.", "Cooldown 10 s tylko na atak graczy.");
-		put("fajerwerka_wyrzutni", "Wystrzeliwuje cię w górę (do 8 bloków lotu). Pasek pokazuje paliwo.",
-				"Trzymaj w ręce i przytrzymaj spację.", "Paliwo odnawia się po wylądowaniu.");
-		put("rozdzka_magika", "Ma 6 segmentów, każdy ładuje się za 4 HP zadanych obrażeń. Po pełnym naładowaniu włącza niebieską wiązkę (5 s), która rani trafiony byt.",
-				"Atakuj, żeby naładować, a potem przytrzymaj prawy przycisk.", "Po wyczerpaniu 5 s pasek zeruje się.");
-		put("perelka_zamianka", "Po trafieniu byta zamienia miejscami ciebie i trafionego.",
-				"Rzuć jak perłę Endermana.", "Cooldown 20 s. Zużywalny: przy użyciu ubywa 1 sztuka.");
-		put("wedeczka_perelka", "Złapany byt nie może się teleportować ani używać pereł Endu, dopóki jest na lince.",
-				"Zarzuć wędkę na byt.", "");
-		put("wilk", "Przywołuje oswojonego wilka, który atakuje najbliższego byta (nie ciebie).",
-				"Prawy klik.", "Jeśli wilk zginie, jajko przepada. Jeśli zabije byta, jajko wraca.");
-		put("dzialko", "Co sekundę strzela strzałą (1 HP) w najbliższego byta w zasięgu.",
-				"Postaw blok.", "Twardy jak obsydian. Właściciel jest zapisany w świecie.");
-		put("shulek_boxek", "Ma 27 miejsc. Prawy klik na bycie atakuje go po kolei wszystkimi broniami ze środka (obrażenia i zaklęcia się sumują).",
-				"Prawy klik otwiera ekwipunek. Prawy klik na bycie atakuje.", "Cooldown ataku 5 min. Otwieranie go nie uruchamia.");
 		put("dynamit", "Niszczy dokładnie jeden blok bedrocka.",
 				"Prawy klik w bedrock.", "Zużywalny, bez cooldownu.");
 		put("boski_topor", "Odrzuca byty w promieniu 15 bloków i daje ci 10 s niewrażliwości na obrażenia.",
 				"Prawy klik.", "Cooldown 120 s.");
-		put("rog_koozy", "Byty w promieniu 10 bloków dostają 6 HP obrażeń i lecą 10 bloków od ciebie.",
-				"Prawy klik.", "Cooldown 60 s.");
 
 		// ===== Pety =====
-		put("pet_drakula", "Mała głowa Drakuli na ramieniu. Daje stałą Szybkość II, +2 serca, 10% kradzieży życia i +20% wytrzymałości zbroi.",
-				"Prawy klik przywołuje i chowa peta.", "Możesz mieć tylko jednego peta naraz.");
-		put("pet_balwanek", "Mała głowa bałwanka na ramieniu. Daje Pośpiech II, +2 serca i leczy 0,5 HP za każde uderzenie.",
-				"Prawy klik przywołuje i chowa peta.", "Możesz mieć tylko jednego peta naraz.");
 
 		// ===== Serce Życia i Zmianki =====
 		put("serce_zycia", "Dodaje 1 serce na stałe (bazowo masz 10, maksimum to 30).",
@@ -239,17 +213,16 @@ public final class Opisy {
 				"Prawy klik, a potem wybierz miecz z listy.", "Procenty widać w opisie miecza. Wypadają z graczy (5%).");
 
 		// ===== Kostiumy =====
-		kostium("silacz", "Siłacz", "Siła I, +3 serca. 3x Shift: Siła III na 30 s.", "3x Shift (cooldown 2 min).");
-		kostium("dolar", "Dolar", "+6 serc, +2 HP obrażeń, 7% mniej otrzymywanych obrażeń. 3x Shift: przez 30 s zostawiasz ślad śniegu 3 x 3, kto w niego wejdzie, dostaje Słabość II i Spowolnienie II, a ty Szybkość II.", "3x Shift (cooldown 2:30).");
+		kostium("mikolaj", "Mikołaj", "+4 serca, +10% obrażeń, odporność na zamarzanie.", "Działa cały czas po założeniu.");
 		kostium("walentynki", "Walentynkowy", "+5 serc, +12% obrażeń, +5% obrony, 100% odporności na upadek.", "Działa cały czas po założeniu.");
 		kostium("mim", "Mim", "+4 serca, +11% obrażeń. 3x Shift: Lustro bólu, przez 10 s obrażenia, które dostajesz, trafiają we wroga.", "3x Shift (cooldown 2 min).");
-		kostium("pirat", "Pirat", "+13% obrażeń, ale 5% mniej obrony. Po zabiciu gracza leczysz 5 serc, innego bytu 2 serca.", "Działa cały czas po założeniu.");
+		kostium("pirat", "Pirat", "+13% obrażeń, ale 5% mniej obrony. Po zabiciu gracza leczysz 5 serc i kradniesz 3% jego majątku, po zabiciu innego bytu leczysz 2 serca.", "Działa cały czas po założeniu.");
 		kostium("przeciwzakazeniowy", "Przeciwzakażeniowy", "Odporność na negatywne efekty, +3 serca, +10% obrony, +20% obrażeń dla przeciwnika (zarażenie).", "Działa cały czas po założeniu.");
 		kostium("krolik", "Zabójczy Królik", "100% odporności na upadek, Szybkie Kopanie II, po pęknięciu totemu Siła II na 30 s oraz podwójny skok.", "Podwójny skok: skocz, puść spację w powietrzu i skocz drugi raz (co 15 s).");
-		kostium("urwis", "Mały Urwis", "Szybkość II, 50% odporności na upadek, +10% obrażeń.", "Działa cały czas po założeniu.");
+		kostium("urwis", "Mały Urwis", "Szybkość II, 50% odporności na upadek, +10% obrażeń. Po zabiciu gracza kradniesz 3% jego majątku.", "Działa cały czas po założeniu.");
 		kostium("nurek", "Nurek Głębinowy", "+4 serca, Szybkość II, +30% obrażeń w wodzie. Po wejściu do wody dostajesz Grację Delfina na 10 s.", "Gracja Delfina nie częściej niż co 30 s.");
-		kostium("wampir", "Wampir", "Pocałunek wampira leczy za 7% zadanych obrażeń, +4 serca, +10% obrażeń.", "Działa cały czas po założeniu.");
-		kostium("kgrinch", "Grinch", "+3 serca, +10% obrażeń. 3x Shift: Wybuch Grincha, przez 10 s nie da się na ciebie nałożyć eventówek (Kostka Rubika, klatka Kosy, negatywne efekty).", "3x Shift (cooldown 60 s).");
+		kostium("wampir", "Wampir", "Pocałunek wampira leczy za 7% zadanych obrażeń, +4 serca, +10% obrażeń. Po zabiciu gracza kradniesz 2% jego majątku.", "Działa cały czas po założeniu.");
+		kostium("kgrinch", "Grinch", "+3 serca, +10% obrażeń. Po zabiciu gracza kradniesz 3% jego majątku. 3x Shift: Wybuch Grincha, przez 10 s nie da się na ciebie nałożyć eventówek (Kostka Rubika, klatka Kosy, negatywne efekty).", "3x Shift (cooldown 60 s).");
 
 		// ===== Zbroje =====
 		for (String s : new String[] { "helm", "klata", "spodnie", "buty" }) {
@@ -260,6 +233,25 @@ public final class Opisy {
 		}
 
 		// ===== Księgi =====
+		put("ksiega_spowolnienia", "Może zostać nałożony na miecz.",
+				"Masz 25% szans, że gracz, którego uderzysz, otrzyma efekt spowolnienia I (4 s).",
+				"Weź księgę w jedną rękę, a miecz w drugą i kliknij prawym przyciskiem.");
+		put("ksiega_pospiechu", "Może zostać nałożony na kilof.",
+				"Otrzymujesz stały efekt pośpiechu II, gdy trzymasz przedmiot w ręce.",
+				"Weź księgę w jedną rękę, a kilof w drugą i kliknij prawym przyciskiem.");
+		put("ksiega_zatrucia", "Może zostać nałożony na miecz.",
+				"Masz 25% szans, że gracz, którego uderzysz, otrzyma efekt trucizny I (4 s).",
+				"Weź księgę w jedną rękę, a miecz w drugą i kliknij prawym przyciskiem.");
+		put("ksiega_uniku", "Może zostać nałożony na spodnie.",
+				"Masz 5% szans, że gdy ktoś cię uderzy, cios odbije się w niego, a ty nie tracisz zdrowia.",
+				"Weź księgę w jedną rękę, a spodnie w drugą i kliknij prawym przyciskiem.");
+		put("ender_rozszerzenie", "Dodaje 9 miejsc do twojego Ender Chesta.",
+				"Prawy klik w powietrze. Maksymalnie 3 rozszerzenia (54 miejsca).",
+				"Po rozszerzeniu otwierasz Ender Chest zwykłym prawym klikiem.");
+		for (String s : new String[] { "helm", "klata", "spodnie", "buty" }) {
+			put("ana_set_2_" + s, "Netherytowa zbroja z automatycznymi zaklęciami: Ochrona 6 i Niezniszczalność 6.",
+					"Załóż jak zwykłą zbroję.", "Dostępna ze skrzyni Anarchicznej.");
+		}
 		ksiega("regeneracji", "Regeneracja", "Daje 2 razy szybszą regenerację serc.", "klatę (zbroję na tors)");
 		ksiega("krytyczne", "Obrażenia Krytyczne", "25% szans, że trafienie krytyczne zadaje podwójne obrażenia.", "miecz");
 		ksiega("ulaskawienia", "Ułaskawienie", "Przedmiot z zaklęciem nie wypada po śmierci i wraca po odrodzeniu.", "dowolny przedmiot");

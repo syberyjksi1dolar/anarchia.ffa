@@ -164,6 +164,13 @@ public final class KsiegiHandler {
 						inside = false;
 					}
 				}
+				// Spowolnienie i Zatrucie: efekt na trafionym przeciwniku.
+				if (has(weapon, KsiegaItem.SPOWOLNIENIE) && entity.isAlive() && level.getRandom().nextFloat() < 0.25F) {
+					EffectUtil.give(entity, "slowness", 4 * 20, 0);
+				}
+				if (has(weapon, KsiegaItem.ZATRUCIE) && entity.isAlive() && level.getRandom().nextFloat() < 0.25F) {
+					EffectUtil.give(entity, "poison", 4 * 20, 0);
+				}
 				// Wampiryzm: leczenie 20% zadanych obrażeń.
 				if (has(weapon, KsiegaItem.WAMPIRYZM) && attacker.isAlive()) {
 					attacker.heal(damageTaken * 0.20F);
@@ -199,6 +206,19 @@ public final class KsiegiHandler {
 				if (has(victim.getItemBySlot(EquipmentSlot.LEGS), KsiegaItem.SPADANIE)
 						&& (msg.equals("fall") || msg.equals("stalagmite"))) {
 					victim.heal(damageTaken * 0.70F);
+				}
+				// Unik (spodnie): 5% szans, że cios odbija się w atakującego, a ty nie tracisz zdrowia.
+				if (!inside && has(victim.getItemBySlot(EquipmentSlot.LEGS), KsiegaItem.UNIK)
+						&& source.getDirectEntity() instanceof LivingEntity dodge && dodge != victim && dodge.isAlive()
+						&& level.getRandom().nextFloat() < 0.05F) {
+					victim.heal(damageTaken);
+					inside = true;
+					try {
+						dodge.hurtServer(level, level.damageSources().indirectMagic(victim, victim), damageTaken);
+					} finally {
+						inside = false;
+					}
+					victim.sendSystemMessage(Component.literal("Unik! Cios odbił się w przeciwnika."), true);
 				}
 				// Zamrożenie i Pioruny (miecz w ręce): reakcja na cios wroga.
 				if (source.getDirectEntity() instanceof LivingEntity hitter && hitter != victim && hitter.isAlive()) {
@@ -323,6 +343,10 @@ public final class KsiegiHandler {
 					}
 				}
 				if (now % 10 == 0) {
+					// Pośpiech: Szybkie Kopanie II z narzędziem w ręce.
+					if (has(p.getMainHandItem(), KsiegaItem.POSPIECH)) {
+						p.addEffect(new MobEffectInstance(EffectUtil.get("haste"), 40, 1, true, false, true));
+					}
 					// Szybkość II na butach.
 					if (has(p.getItemBySlot(EquipmentSlot.FEET), KsiegaItem.SZYBKOSC)) {
 						p.addEffect(new MobEffectInstance(EffectUtil.get("speed"), 40, 1, true, false, true));

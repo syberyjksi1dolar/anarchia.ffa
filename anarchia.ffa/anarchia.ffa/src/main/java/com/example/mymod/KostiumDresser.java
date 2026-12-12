@@ -29,8 +29,7 @@ public final class KostiumDresser {
 	}
 
 	private static final List<Costume> COSTUMES = List.of(
-			new Costume(ModItems.SILACZ_KLATA, ModItems.SILACZ_HELM, ModItems.SILACZ_SPODNIE, ModItems.SILACZ_BUTY),
-			new Costume(ModItems.DOLAR_KLATA, ModItems.DOLAR_HELM, ModItems.DOLAR_SPODNIE, ModItems.DOLAR_BUTY),
+			new Costume(ModItems.MIKOLAJ_KLATA, ModItems.MIKOLAJ_HELM, ModItems.MIKOLAJ_SPODNIE, ModItems.MIKOLAJ_BUTY),
 			new Costume(ModItems.WALENTYNKI_KLATA, ModItems.WALENTYNKI_HELM, ModItems.WALENTYNKI_SPODNIE, ModItems.WALENTYNKI_BUTY),
 			new Costume(ModItems.MIM_KLATA, ModItems.MIM_HELM, ModItems.MIM_SPODNIE, ModItems.MIM_BUTY),
 			new Costume(ModItems.PIRAT_KLATA, ModItems.PIRAT_HELM, ModItems.PIRAT_SPODNIE, ModItems.PIRAT_BUTY),

@@ -72,6 +72,17 @@ public final class GrinchCostumeHandler {
 			}
 		});
 
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer victim && source.getEntity() instanceof ServerPlayer killer
+					&& killer != victim && wears(killer)) {
+				long steal = Pieniadze.get(victim) * 3L / 100L;
+				if (steal > 0L && Pieniadze.add(victim, -steal)) {
+					Pieniadze.add(killer, steal);
+					killer.sendSystemMessage(Component.literal("§2Grinch ukradł §6" + Pieniadze.format(steal) + " §2(3% majątku)."));
+				}
+			}
+		});
+
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			long now = server.getTickCount();
 			nowTick = now;

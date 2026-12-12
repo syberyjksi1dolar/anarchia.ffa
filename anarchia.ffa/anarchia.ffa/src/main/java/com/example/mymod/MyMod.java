@@ -37,7 +37,6 @@ public class MyMod implements ModInitializer {
 		GrinchAxeHandler.initialize();
 		AnarchiaKoronaHandler.initialize();
 		WodnyTrojzabManager.initialize();
-		ZatopionyStatekManager.initialize();
 		EventoweAtakiHandler.initialize();
 		ExcaliburHandler.initialize();
 		TotemUlaskawieniaHandler.initialize();
@@ -58,8 +57,6 @@ public class MyMod implements ModInitializer {
 		WedkaGwardianaItem.initialize();
 		ZatrutyTrunekItem.initialize();
 		ArcusMagnusItem.initialize();
-		SilaczHandler.initialize();
-		DolarHandler.initialize();
 		WorldData.initialize();
 		BotManager.initialize();
 		Inkognito.initialize();
@@ -72,6 +69,7 @@ public class MyMod implements ModInitializer {
 		ZlotyBilet.initialize();
 		KluczykManager.initialize();
 		WalentynkiHandler.initialize();
+		MikolajHandler.initialize();
 		MimHandler.initialize();
 		PiratHandler.initialize();
 		PrzeciwzakazeniowyHandler.initialize();
@@ -91,22 +89,17 @@ public class MyMod implements ModInitializer {
 				(level, player, pos, state, blockEntity) -> !(state.getBlock() instanceof CrateBlock));
 		GrinchCostumeHandler.initialize();
 		KostiumDresser.initialize();
-		PetBalwanekItem.initialize();
-		PetDrakulaItem.initialize();
-		SlimowyWiosnaItem.initialize();
 		ThrowTracker.initialize();
 		KostkaRubikaItem.initialize();
 		WedkiHandler.initialize();
-		FajerwerkaWyrzutniItem.initialize();
-		RozdzkaMagikaItem.initialize();
-		WilkItem.initialize();
-		DzialkoManager.initialize();
-		ShulekBoxekItem.initialize();
 		DynamitItem.initialize();
 		BoskiToporItem.initialize();
 		SkrzynieManager.initialize();
 		CodzienneMisje.initialize();
+		CzekManager.initialize();
+		ZestawyManager.initialize();
 		ZbrojeHandler.initialize();
+		EnderChestManager.initialize();
 
 		// Zakładka z księgami zaklęć - rejestrowana przed Eventówkami, więc jest przed nimi.
 		CreativeModeTab ksiegiTab = FabricCreativeModeTab.builder()
@@ -124,6 +117,9 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.KSIEGA_SPADANIE);
 					output.accept(ModItems.KSIEGA_NIEPODPALENIE);
 					output.accept(ModItems.KSIEGA_MIM);
+					output.accept(ModItems.KSIEGA_SPOWOLNIENIE);
+					output.accept(ModItems.KSIEGA_POSPIECH);
+					output.accept(ModItems.KSIEGA_ZATRUCIE);
 					output.accept(ModItems.KSIEGA_ZAMROZENIE);
 					output.accept(ModItems.KSIEGA_KZM);
 					output.accept(ModItems.KSIEGA_PIORUNY);
@@ -136,6 +132,9 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.KSIEGA_MAGNES);
 					output.accept(ModItems.KSIEGA_DOSWIADCZENIE);
 					output.accept(ModItems.RANGA_VIP);
+					output.accept(ModItems.RANGA_VIP_30);
+					output.accept(ModItems.RANGA_SVIP_30);
+					output.accept(ModItems.RANGA_GVIP_30);
 					output.accept(ModItems.RANGA_SVIP);
 					output.accept(ModItems.RANGA_MVIP);
 					output.accept(ModItems.RANGA_GVIP);
@@ -153,7 +152,6 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.GRINCH_AXE);
 					output.accept(ModItems.ANARCHIA_KORONA);
 					output.accept(ModItems.WODNY_TROJZAB);
-					output.accept(ModItems.ZATOPIONY_STATEK);
 					output.accept(ModItems.PLATEK_SNIEGU);
 					output.accept(ModItems.CZERWONY_BALON);
 					output.accept(ModItems.PARASOL);
@@ -195,16 +193,7 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.ANARCHICZNY_KILOF);
 					output.accept(ModItems.ROZGOTOWANA_KUKURYDZA);
 					output.accept(ModItems.LUK_KUPIDYNA);
-					output.accept(ModItems.SLIMOWY_WIOSNA);
 					output.accept(ModItems.KULKA_BALWANA);
-					output.accept(ModItems.WEDKA_18);
-					output.accept(ModItems.FAJERWERKA_WYRZUTNI);
-					output.accept(ModItems.ROZDZKA_MAGIKA);
-					output.accept(ModItems.PERELKA_ZAMIANKA);
-					output.accept(ModItems.WEDECZKA_PERELECZKA);
-					output.accept(ModItems.WILK);
-					output.accept(ModItems.DZIALKO);
-					output.accept(ModItems.SHULEK_BOXEK);
 					output.accept(ModItems.DYNAMIT);
 					output.accept(ModItems.BOSKI_TOPOR);
 					output.accept(ModItems.ZBROJA_DOLARA_HELM);
@@ -215,18 +204,22 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.ANARCHICZNA_ZBROJA_2_KLATA);
 					output.accept(ModItems.ANARCHICZNA_ZBROJA_2_SPODNIE);
 					output.accept(ModItems.ANARCHICZNA_ZBROJA_2_BUTY);
-					output.accept(ModItems.ROG_KOOZY);
+					output.accept(ModItems.ANA_SET_2_HELM);
+					output.accept(ModItems.ANA_SET_2_KLATA);
+					output.accept(ModItems.ANA_SET_2_SPODNIE);
+					output.accept(ModItems.ANA_SET_2_BUTY);
+					output.accept(ModItems.ENDER_ROZSZERZENIE);
+					output.accept(ModItems.KSIEGA_UNIK);
 					// Kolejne eventówki dopisujemy tutaj.
 				})
 				.build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, EVENT_TAB_KEY, eventTab);
 
 		CreativeModeTab petyTab = FabricCreativeModeTab.builder()
-				.icon(() -> new ItemStack(ModItems.DOLAR_KLATA))
+				.icon(() -> new ItemStack(ModItems.WALENTYNKI_KLATA))
 				.title(Component.translatable("creativeTab.mymod.pety_kostiumy"))
 				.displayItems((params, output) -> {
-					output.accept(ModItems.SILACZ_KLATA);
-					output.accept(ModItems.DOLAR_KLATA);
+					output.accept(ModItems.MIKOLAJ_KLATA);
 					output.accept(ModItems.WALENTYNKI_KLATA);
 					output.accept(ModItems.MIM_KLATA);
 					output.accept(ModItems.PIRAT_KLATA);
@@ -236,8 +229,6 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.NUREK_KLATA);
 					output.accept(ModItems.WAMPIR_KLATA);
 					output.accept(ModItems.KGRINCH_KLATA);
-					output.accept(ModItems.PET_BALWANEK);
-					output.accept(ModItems.PET_DRAKULA);
 					output.accept(ModItems.SERCE_ZYCIA);
 					output.accept(ModItems.ZMIANKI);
 					// Kolejne kostiumy i pety dopisujemy tutaj.
@@ -257,24 +248,6 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.KLUCZ_ANARCHICZNA);
 					output.accept(ModItems.SKRZYNIA_PETY);
 					output.accept(ModItems.KLUCZ_PETY);
-					output.accept(ModItems.SKRZYNIA_KOSTIUMY);
-					output.accept(ModItems.KLUCZ_KOSTIUMY);
-					output.accept(ModItems.SKRZYNIA_DOLAROWA);
-					output.accept(ModItems.KLUCZ_DOLAROWA);
-					output.accept(ModItems.SKRZYNIA_EVENTOWA);
-					output.accept(ModItems.KLUCZ_EVENTOWA);
-					output.accept(ModItems.SKRZYNIA_SWIATECZNA);
-					output.accept(ModItems.KLUCZ_SWIATECZNA);
-					output.accept(ModItems.SKRZYNIA_WALENTYNKOWA);
-					output.accept(ModItems.KLUCZ_WALENTYNKOWA);
-					output.accept(ModItems.SKRZYNIA_HALLOWEENOWA);
-					output.accept(ModItems.KLUCZ_HALLOWEENOWA);
-					output.accept(ModItems.SKRZYNIA_SZKOLNA);
-					output.accept(ModItems.KLUCZ_SZKOLNA);
-					output.accept(ModItems.SKRZYNIA_NOWE_EVENTOWKI);
-					output.accept(ModItems.KLUCZ_NOWE_EVENTOWKI);
-					output.accept(ModItems.SKRZYNIA_ZAJACA);
-					output.accept(ModItems.KLUCZ_ZAJACA);
 					// Kolejne skrzynie i klucze dopisujemy tutaj.
 				})
 				.build();

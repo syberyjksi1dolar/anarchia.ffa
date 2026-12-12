@@ -363,6 +363,10 @@ final class BotBuilder {
 		while (placed < burst && j.idx < j.plan.size() && scanned++ < 20000) {
 			P p = j.plan.get(j.idx++);
 			BlockState cur = level.getBlockState(p.pos());
+			if (p.type() == BLK && (cur.is(BlockTags.DIRT) || cur.is(BlockTags.BASE_STONE_OVERWORLD) || cur.is(BlockTags.SAND))) {
+				level.destroyBlock(p.pos(), false); // przeszkoda (wzgórze) na linii muru: bot ją rozwala i buduje dalej
+				cur = level.getBlockState(p.pos());
+			}
 			if (p.type() != COBBLE && p.type() != CROP && p.type() != WATER && p.type() != TORCH && !cur.isAir() && !cur.canBeReplaced() && !cur.is(BlockTags.LOGS) && !cur.is(BlockTags.LEAVES)) {
 				continue; // ten blok już stoi (np. po wznowieniu budowy albo położył go sojusznik) - nie liczy się do tempa
 			}
@@ -485,7 +489,9 @@ final class BotBuilder {
 
 	/** Mur sojuszu: duży pierścień (min. 21x21, wysokość 5-7) wokół bazy; każdy członek zaczyna w innym miejscu pierścienia, istniejące bloki pomija. */
 	private static List<P> clanWallPlan(ServerLevel level, String nick, SimpleContainer inv, double[] cb, int[] cw, Job job) {
-		if (countBlocks(inv) < 30) return null; // najpierw zbiera bloki
+		if (countBlocks(inv) < 120) { // gildia ma budować od razu: dostaje materiał na mur, nie musi go najpierw zbierać
+			for (int i = 0; i < 5; i++) inv.addItem(new ItemStack(Items.COBBLESTONE, 64));
+		}
 		int cx = (int) Math.floor(cb[0]), cz = (int) Math.floor(cb[1]);
 		int pSize = cw[0], h = cw[1], baseY = cw[3];
 		if (pSize == 0) {

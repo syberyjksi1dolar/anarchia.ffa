@@ -50,13 +50,7 @@ public final class StartGift {
 			}
 			ItemStack st = new ItemStack(it);
 			if (!p.getInventory().add(st)) p.drop(st, false);
-			net.minecraft.world.SimpleContainer kit = new net.minecraft.world.SimpleContainer(54);
-			BotManager.fillKit(kit, 4); // zestaw startowy: żelazny ekwipunek, jedzenie, materiały
-			for (int i = 0; i < kit.getContainerSize(); i++) {
-				ItemStack k = kit.getItem(i);
-				if (!k.isEmpty() && !p.getInventory().add(k)) p.drop(k, false);
-			}
-			p.sendSystemMessage(Component.literal("Dostałeś zestaw startowy i losową eventówkę: ").withStyle(ChatFormatting.GOLD)
+			p.sendSystemMessage(Component.literal("Dostałeś losową eventówkę: ").withStyle(ChatFormatting.GOLD)
 					.append(st.getHoverName()));
 		});
 	}

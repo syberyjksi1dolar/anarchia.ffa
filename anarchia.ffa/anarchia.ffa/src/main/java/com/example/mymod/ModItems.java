@@ -30,9 +30,6 @@ public class ModItems {
 	public static final Item WODNY_TROJZAB = register("wodny_trojzab", WodnyTrojzabItem::new,
 			new Item.Properties().stacksTo(1));
 
-	public static final Item ZATOPIONY_STATEK = register("zatopiony_statek",
-			props -> new ZatopionyStatekItem(ModBlocks.ZATOPIONY_STATEK, props),
-			new Item.Properties().stacksTo(1));
 
 	public static final Item PLATEK_SNIEGU = register("platek_sniegu", Item::new,
 			new Item.Properties().stacksTo(64));
@@ -182,108 +179,103 @@ public class ModItems {
 
 
 	// ===== Kostium Siłacza (komplet 4 części, bez wytrzymałości = niezniszczalny) =====
-	public static final ResourceKey<EquipmentAsset> SILACZ_ASSET = ResourceKey.create(
-			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
 
-	public static final Item SILACZ_HELM = register("silacz_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x965C3E))
-					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(SILACZ_ASSET).setDamageOnHurt(false).build()));
-	public static final Item SILACZ_KLATA = register("silacz_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x965C3E))
-					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.CHEST).setAsset(SILACZ_ASSET).setDamageOnHurt(false).build()));
-	public static final Item SILACZ_SPODNIE = register("silacz_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x965C3E))
-					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.LEGS).setAsset(SILACZ_ASSET).setDamageOnHurt(false).build()));
-	public static final Item SILACZ_BUTY = register("silacz_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x965C3E))
-					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.FEET).setAsset(SILACZ_ASSET).setDamageOnHurt(false).build()));
 
 
 	// ===== Kostium Dolara (komplet 4 części, niezniszczalny) =====
-	public static final ResourceKey<EquipmentAsset> DOLAR_ASSET = ResourceKey.create(
-			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
 
-	public static final Item DOLAR_HELM = register("dolar_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x5AC85A))
-					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(DOLAR_ASSET).setDamageOnHurt(false).build()));
-	public static final Item DOLAR_KLATA = register("dolar_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x5AC85A))
-					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.CHEST).setAsset(DOLAR_ASSET).setDamageOnHurt(false).build()));
-	public static final Item DOLAR_SPODNIE = register("dolar_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x5AC85A))
-					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.LEGS).setAsset(DOLAR_ASSET).setDamageOnHurt(false).build()));
-	public static final Item DOLAR_BUTY = register("dolar_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x5AC85A))
-					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.FEET).setAsset(DOLAR_ASSET).setDamageOnHurt(false).build()));
 
 	// ===== Kostium Walentynkowy (komplet 4 części, niezniszczalny, różowy) =====
 	public static final ResourceKey<EquipmentAsset> WALENTYNKI_ASSET = ResourceKey.create(
 			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	/** Tylko głowa ma własną teksturę; reszta kostiumu to skórzana zbroja w kolorze. */
+	public static final ResourceKey<EquipmentAsset> WALENTYNKI_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "walentynki"));
 
 	public static final Item WALENTYNKI_HELM = register("walentynki_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFF80BF))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF66295))
 					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(WALENTYNKI_ASSET).setDamageOnHurt(false).build()));
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(WALENTYNKI_HEAD_ASSET).setDamageOnHurt(false).build()));
 	public static final Item WALENTYNKI_KLATA = register("walentynki_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFF80BF))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF66295))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.CHEST).setAsset(WALENTYNKI_ASSET).setDamageOnHurt(false).build()));
 	public static final Item WALENTYNKI_SPODNIE = register("walentynki_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFF80BF))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF66295))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.LEGS).setAsset(WALENTYNKI_ASSET).setDamageOnHurt(false).build()));
 	public static final Item WALENTYNKI_BUTY = register("walentynki_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFF80BF))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF66295))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.FEET).setAsset(WALENTYNKI_ASSET).setDamageOnHurt(false).build()));
+
+	// ===== Kostium Mikołaja (4 części, niezniszczalny; skórzana zbroja #DC2F2F, tylko głowa ma własną teksturę) =====
+	public static final ResourceKey<EquipmentAsset> MIKOLAJ_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	public static final ResourceKey<EquipmentAsset> MIKOLAJ_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "mikolaj"));
+	public static final Item MIKOLAJ_HELM = register("mikolaj_helm", Item::new,
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xDC2F2F))
+					.component(DataComponents.EQUIPPABLE,
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(MIKOLAJ_HEAD_ASSET).setDamageOnHurt(false).build()));
+	public static final Item MIKOLAJ_KLATA = register("mikolaj_klata", Item::new,
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xDC2F2F))
+					.component(DataComponents.EQUIPPABLE,
+					Equippable.builder(EquipmentSlot.CHEST).setAsset(MIKOLAJ_ASSET).setDamageOnHurt(false).build()));
+	public static final Item MIKOLAJ_SPODNIE = register("mikolaj_spodnie", Item::new,
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xDC2F2F))
+					.component(DataComponents.EQUIPPABLE,
+					Equippable.builder(EquipmentSlot.LEGS).setAsset(MIKOLAJ_ASSET).setDamageOnHurt(false).build()));
+	public static final Item MIKOLAJ_BUTY = register("mikolaj_buty", Item::new,
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xDC2F2F))
+					.component(DataComponents.EQUIPPABLE,
+					Equippable.builder(EquipmentSlot.FEET).setAsset(MIKOLAJ_ASSET).setDamageOnHurt(false).build()));
 
 	// ===== Kostium Mima (komplet 4 części, niezniszczalny, czarny - wygląd skórzanej zbroi) =====
 	public static final ResourceKey<EquipmentAsset> MIM_ASSET = ResourceKey.create(
 			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	/** Tylko głowa ma własną teksturę; reszta to skórzana zbroja. */
+	public static final ResourceKey<EquipmentAsset> MIM_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "mim"));
 
 	public static final Item MIM_HELM = register("mim_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x1F1F24))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x141416))
 					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(MIM_ASSET).setDamageOnHurt(false).build()));
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(MIM_HEAD_ASSET).setDamageOnHurt(false).build()));
 	public static final Item MIM_KLATA = register("mim_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x1F1F24))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x141416))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.CHEST).setAsset(MIM_ASSET).setDamageOnHurt(false).build()));
 	public static final Item MIM_SPODNIE = register("mim_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x1F1F24))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x141416))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.LEGS).setAsset(MIM_ASSET).setDamageOnHurt(false).build()));
 	public static final Item MIM_BUTY = register("mim_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x1F1F24))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFFFFF))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.FEET).setAsset(MIM_ASSET).setDamageOnHurt(false).build()));
 
 	// ===== Kostium Pirata (komplet 4 części, niezniszczalny, ciemnobrązowy - wygląd skórzanej zbroi) =====
 	public static final ResourceKey<EquipmentAsset> PIRAT_ASSET = ResourceKey.create(
 			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	/** Tylko głowa ma własną teksturę; reszta to skórzana zbroja. */
+	public static final ResourceKey<EquipmentAsset> PIRAT_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "pirat"));
 
 	public static final Item PIRAT_HELM = register("pirat_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x5A3A22))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x412A2A))
 					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(PIRAT_ASSET).setDamageOnHurt(false).build()));
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(PIRAT_HEAD_ASSET).setDamageOnHurt(false).build()));
 	public static final Item PIRAT_KLATA = register("pirat_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x5A3A22))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x412A2A))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.CHEST).setAsset(PIRAT_ASSET).setDamageOnHurt(false).build()));
 	public static final Item PIRAT_SPODNIE = register("pirat_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x5A3A22))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x412A2A))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.LEGS).setAsset(PIRAT_ASSET).setDamageOnHurt(false).build()));
 	public static final Item PIRAT_BUTY = register("pirat_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x5A3A22))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x412A2A))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.FEET).setAsset(PIRAT_ASSET).setDamageOnHurt(false).build()));
 
@@ -311,112 +303,125 @@ public class ModItems {
 	// ===== Kostium Zabójczego Królika (komplet 4 części, niezniszczalny, biały - wygląd skórzanej zbroi) =====
 	public static final ResourceKey<EquipmentAsset> KROLIK_ASSET = ResourceKey.create(
 			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	/** Tylko głowa ma własną teksturę; reszta to skórzana zbroja. */
+	public static final ResourceKey<EquipmentAsset> KROLIK_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "krolik"));
 
 	public static final Item KROLIK_HELM = register("krolik_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF2F2F2))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFFFFF))
 					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(KROLIK_ASSET).setDamageOnHurt(false).build()));
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(KROLIK_HEAD_ASSET).setDamageOnHurt(false).build()));
 	public static final Item KROLIK_KLATA = register("krolik_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF2F2F2))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFFFFF))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.CHEST).setAsset(KROLIK_ASSET).setDamageOnHurt(false).build()));
 	public static final Item KROLIK_SPODNIE = register("krolik_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF2F2F2))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFFFFF))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.LEGS).setAsset(KROLIK_ASSET).setDamageOnHurt(false).build()));
 	public static final Item KROLIK_BUTY = register("krolik_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF2F2F2))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFFFFF))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.FEET).setAsset(KROLIK_ASSET).setDamageOnHurt(false).build()));
 
 	// ===== Kostium Małego Urwisa (komplet 4 części, niezniszczalny, jasnożółty - wygląd skórzanej zbroi) =====
 	public static final ResourceKey<EquipmentAsset> URWIS_ASSET = ResourceKey.create(
 			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	/** Tylko głowa ma własną teksturę; reszta to skórzana zbroja. */
+	public static final ResourceKey<EquipmentAsset> URWIS_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "urwis"));
 
 	public static final Item URWIS_HELM = register("urwis_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFF0A0))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFD700))
 					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(URWIS_ASSET).setDamageOnHurt(false).build()));
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(URWIS_HEAD_ASSET).setDamageOnHurt(false).build()));
 	public static final Item URWIS_KLATA = register("urwis_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFF0A0))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFD700))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.CHEST).setAsset(URWIS_ASSET).setDamageOnHurt(false).build()));
 	public static final Item URWIS_SPODNIE = register("urwis_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFF0A0))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFD700))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.LEGS).setAsset(URWIS_ASSET).setDamageOnHurt(false).build()));
 	public static final Item URWIS_BUTY = register("urwis_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFF0A0))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xFFD700))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.FEET).setAsset(URWIS_ASSET).setDamageOnHurt(false).build()));
 
 	// ===== Kostium Nurka Głębinowego (komplet 4 części, niezniszczalny, ciemnozielony - wygląd skórzanej zbroi) =====
 	public static final ResourceKey<EquipmentAsset> NUREK_ASSET = ResourceKey.create(
 			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	/** Tylko głowa ma własną teksturę; reszta to skórzana zbroja. */
+	public static final ResourceKey<EquipmentAsset> NUREK_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "nurek"));
 
 	public static final Item NUREK_HELM = register("nurek_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x1E5A2A))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x008000))
 					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(NUREK_ASSET).setDamageOnHurt(false).build()));
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(NUREK_HEAD_ASSET).setDamageOnHurt(false).build()));
 	public static final Item NUREK_KLATA = register("nurek_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x1E5A2A))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x008000))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.CHEST).setAsset(NUREK_ASSET).setDamageOnHurt(false).build()));
 	public static final Item NUREK_SPODNIE = register("nurek_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x1E5A2A))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x008000))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.LEGS).setAsset(NUREK_ASSET).setDamageOnHurt(false).build()));
 	public static final Item NUREK_BUTY = register("nurek_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x1E5A2A))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x008000))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.FEET).setAsset(NUREK_ASSET).setDamageOnHurt(false).build()));
 
 	// ===== Kostium Wampira (komplet 4 części, niezniszczalny, karmazynowy - wygląd skórzanej zbroi) =====
 	public static final ResourceKey<EquipmentAsset> WAMPIR_ASSET = ResourceKey.create(
 			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	/** Tylko głowa ma własną teksturę; reszta to skórzana zbroja. */
+	public static final ResourceKey<EquipmentAsset> WAMPIR_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "wampir"));
 
 	public static final Item WAMPIR_HELM = register("wampir_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xB01030))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF5907F))
 					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(WAMPIR_ASSET).setDamageOnHurt(false).build()));
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(WAMPIR_HEAD_ASSET).setDamageOnHurt(false).build()));
 	public static final Item WAMPIR_KLATA = register("wampir_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xB01030))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF5907F))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.CHEST).setAsset(WAMPIR_ASSET).setDamageOnHurt(false).build()));
 	public static final Item WAMPIR_SPODNIE = register("wampir_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xB01030))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF5907F))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.LEGS).setAsset(WAMPIR_ASSET).setDamageOnHurt(false).build()));
 	public static final Item WAMPIR_BUTY = register("wampir_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xB01030))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0xF5907F))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.FEET).setAsset(WAMPIR_ASSET).setDamageOnHurt(false).build()));
 
 	// ===== Kostium Grincha (komplet 4 części, niezniszczalny, zielony - wygląd skórzanej zbroi) =====
 	public static final ResourceKey<EquipmentAsset> KGRINCH_ASSET = ResourceKey.create(
 			EquipmentAssets.ROOT_ID, Identifier.withDefaultNamespace("leather"));
+	/** Tylko głowa ma własną teksturę; reszta to skórzana zbroja. */
+	public static final ResourceKey<EquipmentAsset> KGRINCH_HEAD_ASSET = ResourceKey.create(
+			EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "kgrinch"));
 
 	public static final Item KGRINCH_HELM = register("kgrinch_helm", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x2FB52F))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x4C9900))
 					.component(DataComponents.EQUIPPABLE,
-					Equippable.builder(EquipmentSlot.HEAD).setAsset(KGRINCH_ASSET).setDamageOnHurt(false).build()));
+					Equippable.builder(EquipmentSlot.HEAD).setAsset(KGRINCH_HEAD_ASSET).setDamageOnHurt(false).build()));
 	public static final Item KGRINCH_KLATA = register("kgrinch_klata", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x2FB52F))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x4C9900))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.CHEST).setAsset(KGRINCH_ASSET).setDamageOnHurt(false).build()));
 	public static final Item KGRINCH_SPODNIE = register("kgrinch_spodnie", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x2FB52F))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x4C9900))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.LEGS).setAsset(KGRINCH_ASSET).setDamageOnHurt(false).build()));
 	public static final Item KGRINCH_BUTY = register("kgrinch_buty", Item::new,
-			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x2FB52F))
+			new Item.Properties().stacksTo(1).component(DataComponents.DYED_COLOR, new DyedItemColor(0x4C9900))
 					.component(DataComponents.EQUIPPABLE,
 					Equippable.builder(EquipmentSlot.FEET).setAsset(KGRINCH_ASSET).setDamageOnHurt(false).build()));
 
-	public static final Item PET_DRAKULA = register("pet_drakula", PetDrakulaItem::new,
-			new Item.Properties().stacksTo(1));
 
-	public static final Item SERCE_ZYCIA = register("serce_zycia", SerceItem::new, new Item.Properties().stacksTo(16));
+	public static final Item SERCE_ZYCIA = register("serce_zycia", SerceItem::new, new Item.Properties().stacksTo(64));
 
 	public static final Item ZMIANKI = register("zmianki", ZmiankiItem::new, new Item.Properties().stacksTo(64));
 
@@ -433,6 +438,9 @@ public class ModItems {
 	public static final Item KSIEGA_NIEPODPALENIE = register("ksiega_niepodpalenia", p -> new KsiegaItem(p, KsiegaItem.NIEPODPALENIE), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_MIM = register("ksiega_mima", p -> new KsiegaItem(p, KsiegaItem.MIM), new Item.Properties().stacksTo(16));
 
+	public static final Item KSIEGA_SPOWOLNIENIE = register("ksiega_spowolnienia", p -> new KsiegaItem(p, KsiegaItem.SPOWOLNIENIE), new Item.Properties().stacksTo(16));
+	public static final Item KSIEGA_POSPIECH = register("ksiega_pospiechu", p -> new KsiegaItem(p, KsiegaItem.POSPIECH), new Item.Properties().stacksTo(16));
+	public static final Item KSIEGA_ZATRUCIE = register("ksiega_zatrucia", p -> new KsiegaItem(p, KsiegaItem.ZATRUCIE), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_ZAMROZENIE = register("ksiega_zamrozenia", p -> new KsiegaItem(p, KsiegaItem.ZAMROZENIE), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_KZM = register("ksiega_kzm", p -> new KsiegaItem(p, KsiegaItem.KZM), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_PIORUNY = register("ksiega_piorunow", p -> new KsiegaItem(p, KsiegaItem.PIORUNY), new Item.Properties().stacksTo(16));
@@ -449,9 +457,18 @@ public class ModItems {
 	public static final Item RANGA_VIP = register("ranga_vip", p -> new RangaItem(p, "vip"), new Item.Properties().stacksTo(1)
 			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga VIP")
 					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xFFFF55).withBold(true))));
+	public static final Item RANGA_VIP_30 = register("ranga_vip_30", p -> new RangaItem(p, "vip", 30), new Item.Properties().stacksTo(1)
+			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga VIP (30 dni)")
+					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xFFFF55).withBold(true))));
 	public static final Item RANGA_SVIP = register("ranga_svip", p -> new RangaItem(p, "svip"), new Item.Properties().stacksTo(1)
 			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga SVIP")
 					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x2EB82E).withBold(true))));
+	public static final Item RANGA_SVIP_30 = register("ranga_svip_30", p -> new RangaItem(p, "svip", 30), new Item.Properties().stacksTo(1)
+			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga SVIP (30 dni)")
+					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x2EB82E).withBold(true))));
+	public static final Item RANGA_GVIP_30 = register("ranga_gvip_30", p -> new RangaItem(p, "gvip", 30), new Item.Properties().stacksTo(1)
+			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga GVIP (30 dni)")
+					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x5555FF).withBold(true))));
 	public static final Item RANGA_MVIP = register("ranga_mvip", p -> new RangaItem(p, "mvip"), new Item.Properties().stacksTo(1)
 			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga MVIP")
 					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x55FF55).withBold(true))));
@@ -465,38 +482,15 @@ public class ModItems {
 			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga TWÓRCA")
 					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xAA00AA).withBold(true))));
 
-	public static final Item PET_BALWANEK = register("pet_balwanek", PetBalwanekItem::new,
-			new Item.Properties().stacksTo(1));
 
 
 	// ===== 13 nowych eventówek =====
-	public static final Item SLIMOWY_WIOSNA = register("slimowy_wiosna", SlimowyWiosnaItem::new,
-			new Item.Properties().stacksTo(1));
 	public static final Item KULKA_BALWANA = register("kulka_balwana", KulkaBalwanaItem::new,
 			new Item.Properties().stacksTo(32));
-	public static final Item WEDKA_18 = register("wedka_18", Wedka18Item::new,
-			new Item.Properties().stacksTo(1));
-	public static final Item FAJERWERKA_WYRZUTNI = register("fajerwerka_wyrzutni", FajerwerkaWyrzutniItem::new,
-			new Item.Properties().stacksTo(1));
-	public static final Item ROZDZKA_MAGIKA = register("rozdzka_magika", RozdzkaMagikaItem::new,
-			new Item.Properties().stacksTo(1));
-	public static final Item PERELKA_ZAMIANKA = register("perelka_zamianka", PerelkaZamiankaItem::new,
-			new Item.Properties().stacksTo(16));
-	public static final Item WEDECZKA_PERELECZKA = register("wedeczka_perelka", FishingRodItem::new,
-			new Item.Properties().stacksTo(1));
-	public static final Item WILK = register("wilk", WilkItem::new,
-			new Item.Properties().stacksTo(16));
-	public static final Item DZIALKO = register("dzialko",
-			props -> new BlockItem(ModBlocks.DZIALKO, props),
-			new Item.Properties().stacksTo(64));
-	public static final Item SHULEK_BOXEK = register("shulek_boxek", ShulekBoxekItem::new,
-			new Item.Properties().stacksTo(1));
 	public static final Item DYNAMIT = register("dynamit", DynamitItem::new,
 			new Item.Properties().stacksTo(64));
 	public static final Item BOSKI_TOPOR = register("boski_topor", BoskiToporItem::new,
 			new Item.Properties().stacksTo(1).axe(ToolMaterial.NETHERITE, 5.0F, -3.0F));
-	public static final Item ROG_KOOZY = register("rog_koozy", RogKoozyItem::new,
-			new Item.Properties().stacksTo(1));
 
 	public static final Item SKRZYNIA_RZADKA = register("skrzynia_rzadka",
 			props -> new BlockItem(ModBlocks.SKRZYNIA_RZADKA, props), new Item.Properties().stacksTo(64));
@@ -510,34 +504,7 @@ public class ModItems {
 	public static final Item SKRZYNIA_PETY = register("skrzynia_pety",
 			props -> new BlockItem(ModBlocks.SKRZYNIA_PETY, props), new Item.Properties().stacksTo(64));
 	public static final Item KLUCZ_PETY = register("klucz_pety", Item::new, new Item.Properties().stacksTo(64));
-	public static final Item SKRZYNIA_KOSTIUMY = register("skrzynia_kostiumy",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_KOSTIUMY, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_KOSTIUMY = register("klucz_kostiumy", Item::new, new Item.Properties().stacksTo(64));
-	public static final Item SKRZYNIA_DOLAROWA = register("skrzynia_dolarowa",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_DOLAROWA, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_DOLAROWA = register("klucz_dolarowa", Item::new, new Item.Properties().stacksTo(64));
-	public static final Item SKRZYNIA_EVENTOWA = register("skrzynia_eventowa",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_EVENTOWA, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_EVENTOWA = register("klucz_eventowa", Item::new, new Item.Properties().stacksTo(64));
 
-	public static final Item SKRZYNIA_SWIATECZNA = register("skrzynia_swiateczna",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_SWIATECZNA, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_SWIATECZNA = register("klucz_swiateczna", Item::new, new Item.Properties().stacksTo(64));
-	public static final Item SKRZYNIA_WALENTYNKOWA = register("skrzynia_walentynkowa",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_WALENTYNKOWA, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_WALENTYNKOWA = register("klucz_walentynkowa", Item::new, new Item.Properties().stacksTo(64));
-	public static final Item SKRZYNIA_HALLOWEENOWA = register("skrzynia_halloweenowa",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_HALLOWEENOWA, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_HALLOWEENOWA = register("klucz_halloweenowa", Item::new, new Item.Properties().stacksTo(64));
-	public static final Item SKRZYNIA_SZKOLNA = register("skrzynia_szkolna",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_SZKOLNA, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_SZKOLNA = register("klucz_szkolna", Item::new, new Item.Properties().stacksTo(64));
-	public static final Item SKRZYNIA_NOWE_EVENTOWKI = register("skrzynia_nowe_eventowki",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_NOWE_EVENTOWKI, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_NOWE_EVENTOWKI = register("klucz_nowe_eventowki", Item::new, new Item.Properties().stacksTo(64));
-	public static final Item SKRZYNIA_ZAJACA = register("skrzynia_zajaca",
-			props -> new BlockItem(ModBlocks.SKRZYNIA_ZAJACA, props), new Item.Properties().stacksTo(64));
-	public static final Item KLUCZ_ZAJACA = register("klucz_zajaca", Item::new, new Item.Properties().stacksTo(64));
 
 
 	// ===== Zbroje (netherytowe, zaklęcia nakłada ZbrojeHandler) =====
@@ -565,6 +532,21 @@ public class ModItems {
 	public static final Item ANARCHICZNA_ZBROJA_2_BUTY = register("anarchiczna_zbroja_2_buty", Item::new,
 			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
 					net.minecraft.world.item.equipment.ArmorType.BOOTS));
+
+	public static final Item ANA_SET_2_HELM = register("ana_set_2_helm", Item::new,
+			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
+					net.minecraft.world.item.equipment.ArmorType.HELMET));
+	public static final Item ANA_SET_2_KLATA = register("ana_set_2_klata", Item::new,
+			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
+					net.minecraft.world.item.equipment.ArmorType.CHESTPLATE));
+	public static final Item ANA_SET_2_SPODNIE = register("ana_set_2_spodnie", Item::new,
+			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
+					net.minecraft.world.item.equipment.ArmorType.LEGGINGS));
+	public static final Item ANA_SET_2_BUTY = register("ana_set_2_buty", Item::new,
+			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
+					net.minecraft.world.item.equipment.ArmorType.BOOTS));
+	public static final Item ENDER_ROZSZERZENIE = register("ender_rozszerzenie", EnderRozszerzenieItem::new, new Item.Properties().stacksTo(16));
+	public static final Item KSIEGA_UNIK = register("ksiega_uniku", p -> new KsiegaItem(p, KsiegaItem.UNIK), new Item.Properties().stacksTo(16));
 
 	public static <T extends Item> T register(String name, Function<Item.Properties, T> itemFactory, Item.Properties settings) {
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MyMod.MOD_ID, name));

@@ -31,12 +31,6 @@ public class ModBlocks {
 					.sound(SoundType.WOOL)
 					.strength(1.0F, 3600000.0F));
 
-	/** Zatopiony Statek: blok wody w szkle ze statkiem w środku, osłabia wszystkich dookoła oprócz właściciela. */
-	public static final Block ZATOPIONY_STATEK = register("zatopiony_statek", ZatopionyStatekBlock::new,
-			BlockBehaviour.Properties.of()
-					.mapColor(MapColor.COLOR_BLUE)
-					.sound(SoundType.GLASS)
-					.strength(-1.0F, 3600000.0F)); // niezniszczalny, znika sam po 10 s
 
 	public static final Block BLOK_WIDMO = register("blok_widmo", BlokWidmoBlock::new,
 			BlockBehaviour.Properties.of()
@@ -53,13 +47,6 @@ public class ModBlocks {
 					.lightLevel(state -> 15)
 					.strength(50.0F, 1200.0F));
 
-	/** Działko: twarde jak obsydian, wykopuje się kilofem, sam strzela (DzialkoManager). */
-	public static final Block DZIALKO = register("dzialko", DzialkoBlock::new,
-			BlockBehaviour.Properties.of()
-					.mapColor(MapColor.METAL)
-					.sound(SoundType.METAL)
-					.requiresCorrectToolForDrops()
-					.strength(50.0F, 1200.0F));
 
 	/** Skrzynie: nie do zniszczenia, otwierane kluczami (SkrzynieManager). */
 	public static final Block SKRZYNIA_RZADKA = register("skrzynia_rzadka", p -> new CrateBlock(p, "rzadka"),
@@ -74,34 +61,7 @@ public class ModBlocks {
 	public static final Block SKRZYNIA_PETY = register("skrzynia_pety", p -> new CrateBlock(p, "pety"),
 			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
 					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
-	public static final Block SKRZYNIA_KOSTIUMY = register("skrzynia_kostiumy", p -> new CrateBlock(p, "kostiumy"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
-	public static final Block SKRZYNIA_DOLAROWA = register("skrzynia_dolarowa", p -> new CrateBlock(p, "dolarowa"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
-	public static final Block SKRZYNIA_EVENTOWA = register("skrzynia_eventowa", p -> new CrateBlock(p, "eventowa"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
 
-	public static final Block SKRZYNIA_SWIATECZNA = register("skrzynia_swiateczna", p -> new CrateBlock(p, "swiateczna"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
-	public static final Block SKRZYNIA_WALENTYNKOWA = register("skrzynia_walentynkowa", p -> new CrateBlock(p, "walentynkowa"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
-	public static final Block SKRZYNIA_HALLOWEENOWA = register("skrzynia_halloweenowa", p -> new CrateBlock(p, "halloweenowa"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
-	public static final Block SKRZYNIA_SZKOLNA = register("skrzynia_szkolna", p -> new CrateBlock(p, "szkolna"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
-	public static final Block SKRZYNIA_NOWE_EVENTOWKI = register("skrzynia_nowe_eventowki", p -> new CrateBlock(p, "nowe_eventowki"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
-	public static final Block SKRZYNIA_ZAJACA = register("skrzynia_zajaca", p -> new CrateBlock(p, "zajaca"),
-			BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE)
-					.pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(-1.0F, 3600000.0F));
 
 	public static <T extends Block> T register(String name, Function<BlockBehaviour.Properties, T> factory,
 			BlockBehaviour.Properties properties) {

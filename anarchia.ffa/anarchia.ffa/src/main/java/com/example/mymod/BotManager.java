@@ -271,6 +271,18 @@ public final class BotManager {
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((h, snd, srv) -> SEEN.remove(h.getPlayer().getUUID()));
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, srv) -> SEEN.remove(h.getPlayer().getUUID()));
 		ServerTickEvents.END_SERVER_TICK.register(BotManager::tick);
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			if (!world.isClientSide() && player instanceof ServerPlayer sp) helpFight(sp, entity); // gildia gracza bije jego cel
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+			if (!world.isClientSide() && player instanceof ServerPlayer sp && !sp.isSpectator()
+					&& sp.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem bi) {
+				noteBuild(sp, hit.getBlockPos().relative(hit.getDirection()), bi.getBlock());
+			}
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+		ServerTickEvents.END_SERVER_TICK.register(BotManager::helpBuild);
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			if (!(entity instanceof Mannequin m) || !isBot(m) || !(source.getEntity() instanceof ServerPlayer p)) return;
 			for (Map.Entry<String, State> e0 : STATES.entrySet()) {
@@ -1069,10 +1081,10 @@ public final class BotManager {
 	private static double[] freeNear(ServerLevel level, String self, double hx, double hz) {
 		if (!botWithin(self, hx, hz, 5)) return null;
 		for (int t = 0; t < 40; t++) {
-			double ang = RNG.nextDouble() * Math.PI * 2, rad = RNG.nextDouble() * 6; // 0-6 bloków od innego bota
+			double ang = RNG.nextDouble() * Math.PI * 2, rad = RNG.nextDouble() * 5; // 0-5 bloków od innego bota
 			double x = hx + Math.cos(ang) * rad, z = hz + Math.sin(ang) * rad;
 			if (!level.hasChunkAt(new BlockPos((int) Math.floor(x), 64, (int) Math.floor(z))) || isWaterAt(level, x, z)) continue;
-			return new double[] {x, z}; // może stać tuż obok bota (0-6 bloków)
+			return new double[] {x, z}; // może stać tuż obok bota (0-5 bloków)
 		}
 		return null;
 	}
@@ -1325,7 +1337,7 @@ public final class BotManager {
 					net.minecraft.ChatFormatting col = TAG_COLORS[guildColor(r.clan)];
 					net.minecraft.world.scores.PlayerTeam team = new net.minecraft.world.scores.PlayerTeam(server.getScoreboard(), "g" + Integer.toHexString(sn.hashCode()));
 					team.setColor(col);
-					team.setPlayerPrefix(net.minecraft.network.chat.Component.literal("[" + r.clan + (lead ? " przywódca" : "") + "] ").withStyle(col));
+					team.setPlayerPrefix(net.minecraft.network.chat.Component.literal(r.clan + (lead ? " przywódca" : "") + " ").withStyle(col));
 					team.getPlayers().add(sn); // pakiet tworzenia drużyny od razu zawiera tego bota
 					viewer.connection.send(net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, !existedBefore));
 				} catch (Exception ex) {
@@ -1608,7 +1620,7 @@ public final class BotManager {
 				if (team == null) team = sb.addPlayerTeam(tn);
 				net.minecraft.ChatFormatting col = TAG_COLORS[guildColor(clan)];
 				team.setColor(col);
-				team.setPlayerPrefix(net.minecraft.network.chat.Component.literal("[" + clan + " przywódca] ").withStyle(col));
+				team.setPlayerPrefix(net.minecraft.network.chat.Component.literal(clan + " przywódca ").withStyle(col));
 				if (sb.getPlayersTeam(p.getScoreboardName()) != team) sb.addPlayerToTeam(p.getScoreboardName(), team);
 			} catch (Exception ex) {
 				MyMod.LOGGER.warn("Znacznik przywódcy: {}", ex.toString());
@@ -1649,6 +1661,105 @@ public final class BotManager {
 
 	/** Spotkanie dwóch botów: 0 = walka (45%), 1 = pokój (10%), 2 = gildia (45%); ważne ok. 5 minut dla pary. */
 	private static final Map<String, long[]> MEET = new java.util.HashMap<>();
+
+	/** Gracz bije cel: wszyscy boty z jego gildii w pobliżu rzucają się na ten sam cel (i stawiają pajęczyny). */
+	private static void helpFight(ServerPlayer p, Entity target) {
+		String id = p.getUUID().toString();
+		String tNick = null;
+		java.util.UUID tp = null;
+		String myClan = playerClan(id);
+		if (target instanceof ServerPlayer tpl) {
+			if (tpl == p) return;
+			String c2 = guildOf(tpl.getUUID());
+			if (myClan != null && myClan.equals(c2)) return; // sojusznik
+			tp = tpl.getUUID();
+		} else if (target instanceof Mannequin tm && isBot(tm)) {
+			for (Map.Entry<String, State> e : STATES.entrySet()) if (e.getValue().entity == tm) tNick = e.getKey();
+			if (tNick == null || (myClan != null && myClan.equals(clanOf(tNick)))) return;
+		} else {
+			return;
+		}
+		for (Map.Entry<String, State> e : STATES.entrySet()) {
+			Rec r0 = recOf(e.getKey());
+			State st = e.getValue();
+			if (r0 == null || !id.equals(r0.partner) || st.entity == null || st.entity.isRemoved() || !st.entity.isAlive()) continue;
+			if (st.entity.distanceToSqr(p) > 60 * 60 || e.getKey().equals(tNick)) continue;
+			if (tp != null) {
+				st.foeP = tp;
+				st.foe = null;
+			} else {
+				st.foe = tNick;
+				st.foeP = null;
+			}
+			st.fight = Math.max(st.fight, 600);
+			st.retal = true;
+			st.mine = null;
+			st.tourPts = null;
+			SimpleContainer c = inv(e.getKey());
+			int webs = 0;
+			for (int i = 0; i < c.getContainerSize(); i++) if (c.getItem(i).is(Items.COBWEB)) webs += c.getItem(i).getCount();
+			if (webs < 8) c.addItem(new ItemStack(Items.COBWEB, 8)); // gildia gracza ma zawsze pajęczyny do walki
+		}
+	}
+
+	/** Ostatnie bloki postawione przez gracza: {x, y, z, dx, dy, dz, tick, ile boty już dołożyły}. */
+	private static final Map<java.util.UUID, int[]> BUILD = new HashMap<>();
+	private static final Map<java.util.UUID, net.minecraft.world.level.block.Block> BUILD_BLOCK = new HashMap<>();
+
+	private static void noteBuild(ServerPlayer p, BlockPos pos, net.minecraft.world.level.block.Block b) {
+		int[] old = BUILD.get(p.getUUID());
+		int tick = p.level().getServer().getTickCount();
+		int dx = 0, dy = 0, dz = 0;
+		if (old != null && tick - old[6] < 200) {
+			dx = pos.getX() - old[0];
+			dy = pos.getY() - old[1];
+			dz = pos.getZ() - old[2];
+			if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) != 1) { dx = old[3]; dy = old[4]; dz = old[5]; } // nie sąsiedni: zostaje poprzedni kierunek
+		}
+		BUILD.put(p.getUUID(), new int[] {pos.getX(), pos.getY(), pos.getZ(), dx, dy, dz, tick, 0});
+		BUILD_BLOCK.put(p.getUUID(), b);
+	}
+
+	/** Boty z gildii gracza pomagają mu budować: dokładają bloki w linii jego budowy, a przeszkody (drzewa, ziemia, kamień) rozwalają. */
+	private static void helpBuild(MinecraftServer server) {
+		int tick = server.getTickCount();
+		if (tick % 10 != 5 || BUILD.isEmpty()) return;
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			int[] b = BUILD.get(p.getUUID());
+			if (b == null || tick - b[6] > 300 || (b[3] == 0 && b[4] == 0 && b[5] == 0) || b[7] >= 24) continue;
+			net.minecraft.world.level.block.Block blk = BUILD_BLOCK.get(p.getUUID());
+			ServerLevel level = p.level() instanceof ServerLevel sl ? sl : null;
+			if (blk == null || level == null || !level.getBlockState(new BlockPos(b[0], b[1], b[2])).is(blk)) continue;
+			String id = p.getUUID().toString();
+			int helpers = 0;
+			for (Map.Entry<String, State> e : STATES.entrySet()) {
+				Rec r0 = recOf(e.getKey());
+				State st = e.getValue();
+				if (r0 == null || !id.equals(r0.partner) || st.entity == null || st.entity.isRemoved() || !st.entity.isAlive()) continue;
+				if (st.foe != null || st.foeP != null || st.mine != null || st.entity.distanceToSqr(p) > 40 * 40 || helpers >= 3) continue;
+				int k = 1 + (b[7] % 6); // maksymalnie 6 bloków przed graczem
+				BlockPos target = new BlockPos(b[0] + b[3] * k, b[1] + b[4] * k, b[2] + b[5] * k);
+				double dd = st.entity.distanceToSqr(target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
+				if (dd > 5 * 5) {
+					goTo(e.getKey(), target.getX() + 0.5 + RNG.nextInt(3) - 1, target.getZ() + 0.5 + RNG.nextInt(3) - 1);
+					helpers++;
+					continue;
+				}
+				BlockState cur = level.getBlockState(target);
+				if (!cur.isAir() && !cur.canBeReplaced()) {
+					if (cur.is(BlockTags.LOGS) || cur.is(BlockTags.LEAVES) || cur.is(BlockTags.DIRT) || cur.is(BlockTags.BASE_STONE_OVERWORLD) || cur.is(BlockTags.SAND)) {
+						level.destroyBlock(target, false); // przeszkoda: bot ją rozwala
+						st.entity.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+					}
+				} else {
+					level.setBlock(target, blk.defaultBlockState(), 3);
+					st.entity.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+					b[7]++;
+				}
+				helpers++;
+			}
+		}
+	}
 
 	/** Charakter bota z nicka (stały): 0 agresywny, 1 spokojny, 2 gadatliwy, 3 i 4 zwyczajni. */
 	public static int trait(String nick) {
@@ -1853,6 +1964,21 @@ public final class BotManager {
 			b.role = aBuilds ? "G" : "B";
 			a.buddy = aBuilds ? null : b.nick;
 			b.buddy = aBuilds ? a.nick : null;
+			// nowa gildia buduje bazę tam, gdzie chce: w miejscu, w którym powstała (jeśli budowniczy nie ma jeszcze muru)
+			Rec bld = aBuilds ? a : b;
+			State bs = STATES.get(bld.nick);
+			if (bs != null && bs.entity != null && !bs.entity.isRemoved() && !bld.wallDone && !bld.cwDone
+					&& !(Math.abs(bs.entity.getX()) < 45 && Math.abs(bs.entity.getZ()) < 55)
+					&& Math.abs(bs.entity.getX()) < HALF_BOT - 20 && Math.abs(bs.entity.getZ()) < HALF_BOT - 20
+					&& bs.entity.level() instanceof ServerLevel bl && !isWaterAt(bl, bs.entity.getX(), bs.entity.getZ())) {
+				bld.hx = bs.entity.getX();
+				bld.hz = bs.entity.getZ();
+				bld.hasHome = true;
+				bld.wallP = 0;
+				bld.wallH = 0;
+				bld.cwP = 0;
+				bld.cwH = 0;
+			}
 		} else {
 			Rec joiner = aHad ? b : a;
 			Rec lonely = null;
@@ -2508,7 +2634,7 @@ public final class BotManager {
 		boolean vsPlayer = s.foeP != null;
 		if (vsPlayer) {
 			f = level.getServer().getPlayerList().getPlayer(s.foeP);
-			if (f == null || f.level() != level || !f.isAlive() || ((ServerPlayer) f).isCreative() || ((ServerPlayer) f).isSpectator()
+			if (f == null || f.level() != level || !f.isAlive() || ((ServerPlayer) f).isSpectator()
 					|| --s.fight <= 0 || (!s.retal && inSpawnArea(f.getX(), f.getZ())) || f.distanceToSqr(m) > (s.retal ? 60 * 60 : 30 * 30)) {
 				s.foeP = null;
 				s.retal = false;
@@ -2528,7 +2654,7 @@ public final class BotManager {
 			return false;
 		}
 		boolean war = s.foe != null && atWar(r.clan, clanOf(s.foe));
-		webTrap(level, r, f, war);
+		webTrap(level, r, f, war || r.partner != null); // bot z gildii gracza często stawia pajęczyny pod wrogiem
 		if (war) wallIn(level, r, f);
 		obsidianShield(level, r, m, f);
 		double dx = f.getX() - m.getX(), dz = f.getZ() - m.getZ();
@@ -2566,7 +2692,23 @@ public final class BotManager {
 				s.cd = 12; // jak gracz z mieczem: zasięg 3 bloki, uderzenie co 0,6 s
 				float dmg = vsPlayer ? (float) (1.0 + r.level * 0.35) : (float) (2.0 + r.level * 0.8);
 				dmg = BotEvents.onHit(level, r.nick, m, f, dmg); // eventówkowa broń w ręku
-				f.hurtServer(level, level.damageSources().mobAttack(m), dmg);
+				boolean miss = r.level < 8 && RNG.nextInt(100) < 12; // słabsi czasem pudłują jak zwykli gracze
+				boolean crit = s.jump > 0 && s.jump < 5; // cios w opadaniu po skoku = trafienie krytyczne
+				if (crit) {
+					dmg *= 1.4f;
+					level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, f.getX(), f.getY() + 1.0, f.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
+				}
+				if (!miss) f.hurtServer(level, level.damageSources().mobAttack(m), dmg);
+				if (!miss && r.clan != null && RNG.nextInt(6) == 0) { // zgrany oddział: koledzy z gildii w pobliżu dołączają do tej samej walki
+					for (Map.Entry<String, State> ce : STATES.entrySet()) {
+						State cs = ce.getValue();
+						if (cs == s || cs.entity == null || cs.entity.isRemoved() || !cs.entity.isAlive() || cs.foe != null || cs.foeP != null || cs.mine != null) continue;
+						if (!r.clan.equals(clanOf(ce.getKey())) || cs.entity.distanceToSqr(m) > 25 * 25) continue;
+						if (vsPlayer) cs.foeP = s.foeP; else cs.foe = s.foe;
+						cs.fight = 400;
+						cs.retal = false;
+					}
+				}
 				s.strafe = !s.strafe; // po ciosie zmienia stronę, w którą krąży
 				if (vsPlayer) Antylogout.tagPlayer((ServerPlayer) f);
 				m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -2587,7 +2729,7 @@ public final class BotManager {
 			double nd = 14 * 14;
 			long now = level.getServer().getTickCount();
 			for (ServerPlayer p : level.players()) {
-				if (!p.isAlive() || p.isCreative() || p.isSpectator() || inSpawnArea(p.getX(), p.getZ())) continue;
+				if (!p.isAlive() || p.isSpectator() || inSpawnArea(p.getX(), p.getZ())) continue;
 				if (p.getUUID().toString().equals(r.partner)) continue; // sojusznik gracz
 				if (r.clan != null && r.clan.equals(playerClan(p.getUUID().toString()))) continue; // gracz z tej samej gildii
 				double d = p.distanceToSqr(m);

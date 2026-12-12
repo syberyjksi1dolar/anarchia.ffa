@@ -36,11 +36,11 @@ final class BotEvents {
 
 	private static final List<String> WEAPONS = List.of("excalibur", "smoczy_miecz", "piekielny_miecz", "siekiera_grincha", "kroliczy_miecz",
 			"marchewkowy_miecz", "lopata_grincha", "zatruty_olowek", "rozga");
-	private static final List<String> ATTACK = List.of("zatopiony_statek", "platek_sniegu", "parasol", "rog_koozy", "boski_topor", "blok_widmo",
+	private static final List<String> ATTACK = List.of("platek_sniegu", "parasol", "boski_topor", "blok_widmo",
 			"jajko_zmutowanego_creepera", "kulka_balwana", "zatruty_trunek", "rozgotowana_kukurydza", "splesniala_kanapka", "serce");
 
 	/** Stałe eventówki (nie znikają po użyciu). */
-	private static final Set<String> PERMANENT = Set.of("rog_koozy", "boski_topor");
+	private static final Set<String> PERMANENT = Set.of("boski_topor");
 
 	private static String pathOf(ItemStack st) {
 		if (st.isEmpty()) return "";
@@ -74,7 +74,6 @@ final class BotEvents {
 		List<LivingEntity> l = new ArrayList<>();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, x -> x != m && x.isAlive() && !x.isSpectator())) {
 			if (e.distanceTo(m) > radius || BotManager.friendly(m, e)) continue;
-			if (e instanceof net.minecraft.server.level.ServerPlayer p && p.isCreative()) continue;
 			l.add(e);
 		}
 		return l;
@@ -297,7 +296,8 @@ final class BotEvents {
 			}
 			case "lopata_grincha" -> {
 				if (ready(nick, path, now)) {
-					BotManager.stun(f, 100);
+					BotManager.stun(f, 80);
+					Eventowki46Handler.spin(f, 80);
 					cooldown(nick, path, now, 300);
 				}
 			}

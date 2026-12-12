@@ -63,6 +63,10 @@ public class KsiegaItem extends Item {
 		return sl == EquipmentSlot.HEAD || sl == EquipmentSlot.CHEST || sl == EquipmentSlot.LEGS || sl == EquipmentSlot.FEET;
 	}
 
+	public static final Ench UNIK = new Ench("Unik", s -> slot(s) == EquipmentSlot.LEGS, "spodnie");
+	public static final Ench SPOWOLNIENIE = new Ench("Spowolnienie", s -> ZmiankiItem.isSword(s), "miecz");
+	public static final Ench POSPIECH = new Ench("Pośpiech", s -> s.has(DataComponents.TOOL), "narzędzie (kilof, siekierę, łopatę)");
+	public static final Ench ZATRUCIE = new Ench("Zatrucie", s -> ZmiankiItem.isSword(s), "miecz");
 	public static final Ench ZAMROZENIE = new Ench("Zamrożenie", s -> ZmiankiItem.isSword(s), "miecz");
 	public static final Ench KZM = new Ench("Kradzież Życia Maksymalnego", s -> ZmiankiItem.isSword(s), "miecz");
 	public static final Ench PIORUNY = new Ench("Pioruny", s -> ZmiankiItem.isSword(s), "miecz");

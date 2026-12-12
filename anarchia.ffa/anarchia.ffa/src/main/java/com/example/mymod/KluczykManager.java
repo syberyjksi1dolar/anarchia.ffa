@@ -48,10 +48,7 @@ public final class KluczykManager {
 	private static String lastAuto = "";
 
 	private static Item[] keys() {
-		return new Item[] {ModItems.KLUCZ_RZADKA, ModItems.KLUCZ_EPICKA, ModItems.KLUCZ_ANARCHICZNA, ModItems.KLUCZ_PETY,
-				ModItems.KLUCZ_KOSTIUMY, ModItems.KLUCZ_DOLAROWA, ModItems.KLUCZ_EVENTOWA, ModItems.KLUCZ_SWIATECZNA,
-				ModItems.KLUCZ_WALENTYNKOWA, ModItems.KLUCZ_HALLOWEENOWA, ModItems.KLUCZ_SZKOLNA,
-				ModItems.KLUCZ_NOWE_EVENTOWKI, ModItems.KLUCZ_ZAJACA};
+		return new Item[] {ModItems.KLUCZ_RZADKA, ModItems.KLUCZ_EPICKA, ModItems.KLUCZ_ANARCHICZNA, ModItems.KLUCZ_PETY};
 	}
 
 	private static Path file() {

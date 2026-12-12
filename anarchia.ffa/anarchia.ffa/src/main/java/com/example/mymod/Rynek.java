@@ -505,17 +505,17 @@ public final class Rynek {
 
 	private static final String[] SPECJALNE = { "Wszystko", "Serca", "Eventówki (stałe)", "Eventówki (zużywalne)", "Przydatne", "Klucze",
 			"Pety", "Potki" };
-	private static final java.util.Set<String> EVENT_ZUZYWALNE = java.util.Set.of("zatopiony_statek", "zloty_bilet", "platek_sniegu",
+	private static final java.util.Set<String> EVENT_ZUZYWALNE = java.util.Set.of("zloty_bilet", "platek_sniegu",
 			"czerwony_balon", "parasol", "serce", "blok_widmo", "krew_wampira", "cudowna_latarnia", "bomba_maksima",
 			"wampirze_jablko", "jajko_zmutowanego_creepera", "cieple_mleko", "wata_cukrowa", "piernik", "zatruty_trunek",
-			"splesniala_kanapka", "rozgotowana_kukurydza", "kulka_balwana", "perelka_zamianka", "wilk", "dzialko");
+			"splesniala_kanapka", "rozgotowana_kukurydza", "kulka_balwana");
 	private static final java.util.Set<String> EVENT_STALE = java.util.Set.of("chydro_klatka", "siekiera_grincha",
 			"wodny_trojzab", "excalibur", "rozdzka_iluzjonisty", "wzmocniona_elytra", "wedka_nielota", "rozga", "smoczy_miecz",
 			"rog_jednorozca", "kosa", "kostka_rubika", "roza_kupidyna", "lizak", "piekielny_miecz", "kroliczy_miecz", "turbo_trap",
 			"lopata_grincha", "wedka_gwardiana", "zatruty_olowek", "arcus_magnus", "marchewkowy_miecz", "marchewkowa_kusza",
-			"balonik_z_helem", "anarchiczny_kilof", "luk_kupidyna", "anarchia_korona", "slimowy_wiosna", "wedka_18",
-			"fajerwerka_wyrzutni", "rozdzka_magika", "wedeczka_perelka", "boski_topor", "rog_koozy");
-	private static final java.util.Set<String> PRZYDATNE = java.util.Set.of("zmianki", "sakiewka", "shulek_boxek",
+			"balonik_z_helem", "anarchiczny_kilof", "luk_kupidyna", "anarchia_korona", 
+			"boski_topor");
+	private static final java.util.Set<String> PRZYDATNE = java.util.Set.of("zmianki", "sakiewka", 
 			"totem_ulaskawienia", "dynamit");
 
 	/** Czy to eventówka (stała albo zużywalna); boty gubią je po śmierci. */

@@ -11,10 +11,17 @@ import net.minecraft.world.level.Level;
 /** Przedmiot rangi: prawy klik nadaje rangę, a na środku ekranu wszystkich pojawia się napis. */
 public class RangaItem extends Item {
 	private final String rank;
+	private final int days;
 
 	public RangaItem(Properties properties, String rank) {
+		this(properties, rank, 0);
+	}
+
+	/** {@code days} &gt; 0: ranga czasowa (wygasa po tylu dniach). */
+	public RangaItem(Properties properties, String rank, int days) {
 		super(properties);
 		this.rank = rank;
+		this.days = days;
 	}
 
 	@Override
@@ -23,7 +30,7 @@ public class RangaItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
-		if (RangiManager.claimRank(sp, rank)) {
+		if (RangiManager.claimRank(sp, rank, days)) {
 			stack.shrink(1);
 			return InteractionResult.SUCCESS;
 		}

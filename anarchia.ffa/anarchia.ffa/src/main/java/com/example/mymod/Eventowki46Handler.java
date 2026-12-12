@@ -41,6 +41,14 @@ public final class Eventowki46Handler {
 	private static final net.minecraft.resources.Identifier NO_JUMP_ID =
 			net.minecraft.resources.Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "no_jump");
 
+	/** Byty kręcące się wokół osi (łopata Grincha): do kiedy (tick gry). */
+	private static final Map<LivingEntity, Long> SPIN = new HashMap<>();
+
+	/** Łopata Grincha: kręci bytem wokół osi przez {@code ticks}. */
+	public static void spin(LivingEntity target, int ticks) {
+		SPIN.put(target, target.level().getGameTime() + ticks);
+	}
+
 	private static void noJump(LivingEntity target, int ticks) {
 		var attr = target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
 		if (attr == null) {
@@ -85,12 +93,10 @@ public final class Eventowki46Handler {
 				freeze(target, 3 * 20);
 				player.getCooldowns().addCooldown(stack, 30 * 20);
 			} else if (stack.is(ModItems.LOPATA_GRINCHA) && !player.getCooldowns().isOnCooldown(stack)) {
-				freeze(target, 5 * 20);
-				if (target instanceof ServerPlayer victim) {
-					float yaw = victim.getRandom().nextFloat() * 360.0F - 180.0F;
-					float pitch = victim.getRandom().nextFloat() * 120.0F - 60.0F;
-					victim.connection.teleport(victim.getX(), victim.getY(), victim.getZ(), yaw, pitch);
-				}
+				// 4 s: unieruchomienie + pełny obrót (360°) wokół własnej osi co sekundę.
+				BotManager.stun(target, 4 * 20);
+				noJump(target, 4 * 20);
+				SPIN.put(target, target.level().getGameTime() + 4 * 20L);
 				player.getCooldowns().addCooldown(stack, 30 * 20);
 			} else if (stack.is(ModItems.KROLICZY_MIECZ) && !player.getCooldowns().isOnCooldown(stack)) {
 				noJump(target, 6 * 20); // nie może skakać
@@ -173,6 +179,24 @@ public final class Eventowki46Handler {
 		});
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			// Łopata Grincha: 18° na tick = 360° na sekundę.
+			Iterator<Map.Entry<LivingEntity, Long>> spin = SPIN.entrySet().iterator();
+			while (spin.hasNext()) {
+				Map.Entry<LivingEntity, Long> e = spin.next();
+				LivingEntity t = e.getKey();
+				if (!t.isAlive() || t.level().getGameTime() >= e.getValue()) {
+					spin.remove();
+					continue;
+				}
+				float yaw = t.getYRot() + 18.0F;
+				if (t instanceof ServerPlayer sp) {
+					sp.connection.teleport(sp.getX(), sp.getY(), sp.getZ(), yaw, sp.getXRot());
+				} else {
+					t.setYRot(yaw);
+					t.setYHeadRot(yaw);
+					t.setYBodyRot(yaw);
+				}
+			}
 			// Niezniszczalność mieczy, łopaty i kilofa.
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				for (ItemStack s : new ItemStack[] { p.getMainHandItem(), p.getOffhandItem() }) {
