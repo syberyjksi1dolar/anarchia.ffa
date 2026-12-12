@@ -70,6 +70,9 @@ public class ModItems {
 	public static final Item KREW_WAMPIRA = register("krew_wampira", KrewWampiraItem::new,
 			new Item.Properties().stacksTo(16));
 
+	public static final Item ZUPKA_WAMPIRA = register("zupka_wampira", KrewWampiraItem::new,
+			new Item.Properties().stacksTo(16));
+
 	public static final Item CUDOWNA_LATARNIA = register("cudowna_latarnia",
 			props -> new CudownaLatarniaItem(ModBlocks.CUDOWNA_LATARNIA, props),
 			new Item.Properties().stacksTo(1));

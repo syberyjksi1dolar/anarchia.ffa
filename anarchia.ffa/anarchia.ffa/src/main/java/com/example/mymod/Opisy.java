@@ -135,6 +135,8 @@ public final class Opisy {
 				"Prawy klik otwiera. Shift + prawy klik wysypuje wszystko na ziemię.", "");
 		put("krew_wampira", "Leczy do pełna.",
 				"Prawy klik (tylko gdy nie masz pełnego HP).", "Zużywalna. Cooldown 10 s.");
+		put("zupka_wampira", "Leczy do pełna.",
+				"Prawy klik (tylko gdy nie masz pełnego HP).", "Zużywalna. Cooldown 10 s.");
 		put("cudowna_latarnia", "Po postawieniu dostajesz Siłę II (10 s), Odporność II (20 s) i Regenerację I (20 s).",
 				"Postaw blok.", "Latarnia znika po 20 s.");
 		put("bomba_maksima", "Wysadza obszar 5 x 5 i 3 bloki w dół od klikniętego bloku.",

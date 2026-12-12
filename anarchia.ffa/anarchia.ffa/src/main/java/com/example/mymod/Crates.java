@@ -66,6 +66,23 @@ public final class Crates {
 		return s;
 	}
 
+	private static ItemStack named(ItemStack s, String name, String model) {
+		s.set(DataComponents.CUSTOM_NAME, Component.literal(name).withStyle(st -> st.withItalic(false)));
+		s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(MyMod.MOD_ID, model));
+		return s;
+	}
+
+	/** Ana Miecz: netherytowy miecz, Ostrość 6, Zaklęty Ogień 2 (model mymod:ana_miecz pod własną teksturę). */
+	static ItemStack anaMiecz(RegistryAccess ra) {
+		return named(enchanted(ra, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 6, Enchantments.FIRE_ASPECT, 2), "Ana Miecz", "ana_miecz");
+	}
+
+	/** Ana Łuk: Moc 6, Płomień 1, Uderzenie 3, Niezniszczalność 5. */
+	static ItemStack anaLuk(RegistryAccess ra) {
+		return named(enchanted(ra, Items.BOW, Enchantments.POWER, 6, Enchantments.FLAME, 1, Enchantments.PUNCH, 3,
+				Enchantments.UNBREAKING, 5), "Ana Łuk", "ana_luk");
+	}
+
 	private static ItemStack armor(RegistryAccess ra, Item piece) {
 		ItemStack s = new ItemStack(piece);
 		ench(ra, s, Enchantments.UNBREAKING, 1);
@@ -145,36 +162,42 @@ public final class Crates {
 		// ---------- Pozostałe skrzynie: nagrody czekają na listę od właściciela ----------
 		// ---------- EPICKA (równe szanse) - według screena od właściciela ----------
 		List<Entry> epic = new ArrayList<>();
-		for (Item p : new Item[] { Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS }) {
-			epic.add(custom(ra -> enchanted(ra, p, Enchantments.UNBREAKING, 3, Enchantments.PROTECTION, 3)));
-		}
-		for (Item p : new Item[] { Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS }) {
-			epic.add(custom(ra -> enchanted(ra, p, Enchantments.UNBREAKING, 5, Enchantments.PROTECTION, 5)));
-		}
+		epic.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_HELM, 1));
+		epic.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_KLATA, 1));
+		epic.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_SPODNIE, 1));
+		epic.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_BUTY, 1));
+		epic.add(custom(Crates::anaMiecz));
+		epic.add(custom(ra -> enchanted(ra, ModItems.ANARCHICZNY_KILOF, Enchantments.FORTUNE, 5, Enchantments.EFFICIENCY, 10,
+				Enchantments.UNBREAKING, 10)));
+		epic.add(custom(Crates::anaLuk));
+		epic.add(custom(ra -> enchanted(ra, Items.TRIDENT, Enchantments.RIPTIDE, 3, Enchantments.UNBREAKING, 3)));
+		epic.add(simple(ModItems.KLUCZ_EPICKA, 2));
+		epic.add(simple(ModItems.KSIEGA_ZATRUCIE, 1));
+		epic.add(simple(ModItems.KSIEGA_NIEPODPALENIE, 1));
+		epic.add(simple(ModItems.KSIEGA_POSPIECH, 1));
+		epic.add(simple(ModItems.KSIEGA_REGENERACJI, 1));
+		epic.add(simple(ModItems.KSIEGA_SZYBKOSC, 1));
+		epic.add(simple(ModItems.KSIEGA_SPOWOLNIENIE, 1));
+		epic.add(simple(ModItems.RANGA_SVIP_30, 1));
+		epic.add(simple(ModItems.RANGA_GVIP_30, 1));
+		epic.add(simple(Items.BEDROCK, 1));
+		epic.add(simple(ModItems.SERCE_ZYCIA, 5));
+		epic.add(simple(ModItems.SERCE_ZYCIA, 4));
+		epic.add(simple(Items.ENCHANTED_GOLDEN_APPLE, 2));
+		epic.add(simple(Items.GOLDEN_APPLE, 8));
 		epic.add(simple(Items.TOTEM_OF_UNDYING, 1));
-		epic.add(custom(ra -> enchanted(ra, Items.NETHERITE_SWORD, Enchantments.FIRE_ASPECT, 3, Enchantments.UNBREAKING, 10,
-				Enchantments.SHARPNESS, 7)));
-		epic.add(custom(ra -> enchanted(ra, Items.NETHERITE_PICKAXE, Enchantments.EFFICIENCY, 10, Enchantments.UNBREAKING, 10)));
-		epic.add(simple(Items.GOLDEN_APPLE, 64));
-		epic.add(simple(Items.ENCHANTED_GOLDEN_APPLE, 4));
-		epic.add(simple(Items.ENDER_PEARL, 16));
-		epic.add(simple(Items.OBSIDIAN, 64));
-		epic.add(custom(ra -> PotionContents.createItemStack(Items.POTION, Potions.LONG_FIRE_RESISTANCE)));
-		epic.add(simple(Items.COBWEB, 64));
-		epic.add(simple(ModItems.BOMBA_MAKSIMA, 2));
-		epic.add(simple(ModItems.TURBO_TRAP, 1));
-		epic.add(simple(ModItems.KREW_WAMPIRA, 1));
-		epic.add(simple(Items.FIREWORK_ROCKET, 64));
-		epic.add(simple(Items.WIND_CHARGE, 32));
-		epic.add(simple(Items.ARROW, 32));
-		epic.add(custom(ra -> enchanted(ra, Items.BOW, Enchantments.FLAME, 1, Enchantments.POWER, 5, Enchantments.UNBREAKING, 3)));
-		epic.add(simple(Items.NETHERITE_INGOT, 4));
+		epic.add(simple(Items.ENDER_PEARL, 4));
+		epic.add(simple(ModItems.ZMIANKI, 3));
+		epic.add(simple(ModItems.ZMIANKI, 6));
+		epic.add(simple(Items.CHORUS_FRUIT, 2));
+		epic.add(simple(Items.FIREWORK_ROCKET, 16));
+		epic.add(simple(Items.WIND_CHARGE, 12));
 		epic.add(simple(Items.MACE, 1));
 		add("epicka", "Epicka Skrzynia", ModItems.KLUCZ_EPICKA, epic);
 		// ---------- ANARCHICZNA (równe szanse) - według najnowszego screena od właściciela ----------
 		List<Entry> anar = new ArrayList<>();
-		anar.add(simple(ModItems.PIERNIK, 8));
-		anar.add(simple(ModItems.PIERNIK, 4));
+		anar.add(simple(ModItems.ZUPKA_WAMPIRA, 8));
+		anar.add(simple(ModItems.ZUPKA_WAMPIRA, 4));
 		anar.add(simple(ModItems.ANA_SET_2_HELM, 1));
 		anar.add(simple(ModItems.ANA_SET_2_KLATA, 1));
 		anar.add(simple(ModItems.ANA_SET_2_SPODNIE, 1));
@@ -183,7 +206,7 @@ public final class Crates {
 		anar.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_KLATA, 1));
 		anar.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_SPODNIE, 1));
 		anar.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_BUTY, 1));
-		anar.add(custom(ra -> enchanted(ra, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 6, Enchantments.FIRE_ASPECT, 2)));
+		anar.add(custom(Crates::anaMiecz));
 		anar.add(custom(ra -> enchanted(ra, Items.NETHERITE_PICKAXE, Enchantments.FORTUNE, 5, Enchantments.EFFICIENCY, 10,
 				Enchantments.UNBREAKING, 10)));
 		anar.add(custom(ra -> enchanted(ra, Items.TRIDENT, Enchantments.RIPTIDE, 3, Enchantments.UNBREAKING, 3)));
@@ -191,13 +214,13 @@ public final class Crates {
 		anar.add(simple(ModItems.KSIEGA_UNIK, 1));
 		anar.add(simple(ModItems.KSIEGA_KRYTYCZNE, 1));
 		anar.add(simple(ModItems.KSIEGA_WYTRZYMALOSC, 1));
-		anar.add(simple(ModItems.WZMOCNIONA_ELYTRA, 1));
+		anar.add(simple(Items.ELYTRA, 1));
 		anar.add(simple(Items.ENCHANTED_GOLDEN_APPLE, 8));
 		anar.add(simple(Items.GOLDEN_APPLE, 64));
 		anar.add(simple(ModItems.ZMIANKI, 32));
 		anar.add(simple(ModItems.ZMIANKI, 16));
 		anar.add(simple(ModItems.SERCE_ZYCIA, 32));
-		anar.add(simple(Items.SNOWBALL, 64));
+		anar.add(simple(Items.WIND_CHARGE, 64));
 		anar.add(simple(ModItems.BOMBA_MAKSIMA, 4));
 		anar.add(simple(ModItems.BOMBA_MAKSIMA, 8));
 		anar.add(simple(ModItems.ENDER_ROZSZERZENIE, 1));

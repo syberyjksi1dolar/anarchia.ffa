@@ -163,6 +163,7 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.WZMOCNIONA_ELYTRA);
 					output.accept(ModItems.SAKIEWKA);
 					output.accept(ModItems.KREW_WAMPIRA);
+					output.accept(ModItems.ZUPKA_WAMPIRA);
 					output.accept(ModItems.CUDOWNA_LATARNIA);
 					output.accept(ModItems.BOMBA_MAKSIMA);
 					output.accept(ModItems.WAMPIRZE_JABLKO);
