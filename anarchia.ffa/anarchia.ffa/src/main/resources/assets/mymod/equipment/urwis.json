@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mymod:urwis"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mymod:urwis"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mymod:wampir"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mymod:wampir"
+      }
+    ]
+  }
+}
