@@ -2,6 +2,7 @@ package com.example.mymod;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -39,6 +40,17 @@ public final class UrwisHandler {
 					entity.hurtServer(level, source, damageTaken * 0.10F);
 				} finally {
 					inside = false;
+				}
+			}
+		});
+
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer victim && source.getEntity() instanceof ServerPlayer killer
+					&& killer != victim && wears(killer)) {
+				long steal = Pieniadze.get(victim) * 3L / 100L;
+				if (steal > 0L && Pieniadze.add(victim, -steal)) {
+					Pieniadze.add(killer, steal);
+					killer.sendSystemMessage(Component.literal("§eUrwis ukradł §6" + Pieniadze.format(steal) + " §e(3% majątku)."));
 				}
 			}
 		});

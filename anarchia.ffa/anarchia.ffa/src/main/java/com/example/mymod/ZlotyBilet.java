@@ -71,17 +71,17 @@ public final class ZlotyBilet {
 					new ItemStack(ModItems.MIM_SPODNIE), new ItemStack(ModItems.MIM_BUTY));
 			case 6: return List.of(new ItemStack(ModItems.PIRAT_HELM), new ItemStack(ModItems.PIRAT_KLATA),
 					new ItemStack(ModItems.PIRAT_SPODNIE), new ItemStack(ModItems.PIRAT_BUTY));
-			case 7: return List.of(new ItemStack(ModItems.KLUCZ_DOLAROWA, 16));
+			case 7: return List.of(new ItemStack(ModItems.KLUCZ_RZADKA, 16));
 			case 8: return List.of(new ItemStack(ModItems.KLUCZ_ANARCHICZNA, 32));
 			case 9: return List.of(new ItemStack(ModItems.RANGA_GVIP));
-			case 10: return List.of(new ItemStack(ModItems.PET_DRAKULA));
+			case 10: return List.of(new ItemStack(ModItems.KLUCZ_PETY, 4));
 			default: return List.of(new ItemStack(ModItems.KSIEGA_ULASKAWIENIE, 4));
 		}
 	}
 
 	private static final String[] LABELS = {"64 zaklęte złote jabłka", "1 przedmiot z dolarowego zestawu", "Anarchiczny kilof",
-			"Lizak", "16 krwi wampira", "Kostium Mima", "Kostium Pirata", "16 dolarowych kluczy",
-			"32 anarchiczne klucze", "Ranga GVIP", "Pet Dracula", "4 księgi ułaskawienia"};
+			"Lizak", "16 krwi wampira", "Kostium Mima", "Kostium Pirata", "16 rzadkich kluczy",
+			"32 anarchiczne klucze", "Ranga GVIP", "4 klucze petów", "4 księgi ułaskawienia"};
 
 	public static boolean openRewards(ServerPlayer p) {
 		SimpleContainer box = new SimpleContainer(27);

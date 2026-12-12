@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Kostium Wampira: Pocałunek wampira leczy za 7% zadanych obrażeń, +4 serca, +10% obrażeń.
- * (Kradzież 2% majątku po zabiciu gracza wymaga systemu ekonomii, którego mod nie ma - pominięta.)
+ * Po zabiciu gracza wampir kradnie 2% jego majątku.
  */
 public final class WampirHandler {
 	private static final Identifier HP_ID = Identifier.fromNamespaceAndPath(MyMod.MOD_ID, "wampir_hp");
@@ -41,6 +41,18 @@ public final class WampirHandler {
 					} finally {
 						inside = false;
 					}
+				}
+			}
+		});
+
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer victim && source.getEntity() instanceof ServerPlayer killer
+					&& killer != victim && wears(killer)) {
+				long steal = Pieniadze.get(victim) * 2L / 100L;
+				if (steal > 0L && Pieniadze.add(victim, -steal)) {
+					Pieniadze.add(killer, steal);
+					killer.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+							"§4Wampir ukradł §6" + Pieniadze.format(steal) + " §4(2% majątku)."));
 				}
 			}
 		});

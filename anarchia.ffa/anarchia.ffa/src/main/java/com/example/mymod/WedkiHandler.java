@@ -69,22 +69,6 @@ public final class WedkiHandler {
 				}
 				var hooked = hook.getHookedIn();
 
-				if (holds(p, ModItems.WEDKA_18)) {
-					if (hooked instanceof ServerPlayer victim && victim != p) {
-						int ready = ATTACK_READY.getOrDefault(p.getUUID(), 0);
-						if (now >= ready) {
-							victim.hurtServer(level, level.damageSources().playerAttack(p), PLAYER_DAMAGE);
-							ATTACK_READY.put(p.getUUID(), now + ATTACK_COOLDOWN_TICKS);
-						}
-					}
-				}
-
-				if (holds(p, ModItems.WEDECZKA_PERELECZKA) && hooked instanceof LivingEntity target && target.isAlive()) {
-					if (!CAUGHT.containsKey(target)) {
-						CAUGHT.put(target, target.position());
-					}
-					CAUGHT_SEEN.put(target, now);
-				}
 			}
 
 			Iterator<Map.Entry<LivingEntity, Vec3>> it = CAUGHT.entrySet().iterator();
