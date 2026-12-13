@@ -88,6 +88,12 @@ public class ModItems {
 	public static final Item PET_GLODOMOREK = register("pet_glodomorek", p -> new PetItem(p, "pet_glodomorek"),
 			new Item.Properties().stacksTo(1));
 
+	public static final Item PET_SKALNIACZEK = register("pet_skalniaczek", p -> new PetItem(p, "pet_skalniaczek"),
+			new Item.Properties().stacksTo(1));
+
+	public static final Item PET_BIZNESMENIK = register("pet_biznesmenik", p -> new PetItem(p, "pet_biznesmenik"),
+			new Item.Properties().stacksTo(1));
+
 	public static final Item CUDOWNA_LATARNIA = register("cudowna_latarnia",
 			props -> new CudownaLatarniaItem(ModBlocks.CUDOWNA_LATARNIA, props),
 			new Item.Properties().stacksTo(1));

@@ -170,6 +170,8 @@ public class MyMod implements ModInitializer {
 					output.accept(ModItems.PET_PEDZIWIATR);
 					output.accept(ModItems.PET_PANCERNIK);
 					output.accept(ModItems.PET_GLODOMOREK);
+					output.accept(ModItems.PET_SKALNIACZEK);
+					output.accept(ModItems.PET_BIZNESMENIK);
 					output.accept(ModItems.CUDOWNA_LATARNIA);
 					output.accept(ModItems.BOMBA_MAKSIMA);
 					output.accept(ModItems.WAMPIRZE_JABLKO);

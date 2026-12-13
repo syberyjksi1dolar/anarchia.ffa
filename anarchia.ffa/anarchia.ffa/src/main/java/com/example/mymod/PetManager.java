@@ -20,11 +20,13 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,17 +47,19 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class PetManager {
 	/** hp = dodatkowe punkty zdrowia (2 = 1 serce), dmg = dodatkowe punkty obrażeń (2 = 1 serce). */
-	private record Pet(String id, String name, Supplier<Item> item, double hp, double dmg, String effect, int amp, double reduce, boolean noHunger) {
+	private record Pet(String id, String name, Supplier<Item> item, double hp, double dmg, String effect, int amp, double reduce, boolean noHunger, double dripReduce, boolean doubleOre) {
 	}
 
 	private static final Map<String, Pet> PETS = new LinkedHashMap<>();
 
 	static {
-		reg(new Pet("pet_aniolek", "Aniołek", () -> ModItems.PET_ANIOLEK, 4.0, 0.0, null, 0, 0.0, false)); // +2 serca
-		reg(new Pet("pet_pudzianek", "Pudzianek", () -> ModItems.PET_PUDZIANEK, 0.0, 2.0, null, 0, 0.0, false)); // +2 obrażeń
-		reg(new Pet("pet_pedziwiatr", "Pędziwiatr", () -> ModItems.PET_PEDZIWIATR, 0.0, 0.0, "speed", 1, 0.0, false)); // stała Szybkość II
-		reg(new Pet("pet_pancernik", "Pancernik", () -> ModItems.PET_PANCERNIK, 0.0, 0.0, null, 0, 0.10, false)); // -10% wszystkich obrażeń
-		reg(new Pet("pet_glodomorek", "Głodomorek", () -> ModItems.PET_GLODOMOREK, 0.0, 0.0, null, 0, 0.0, true)); // nigdy nie głodny
+		reg(new Pet("pet_aniolek", "Aniołek", () -> ModItems.PET_ANIOLEK, 4.0, 0.0, null, 0, 0.0, false, 0.0, false)); // +2 serca
+		reg(new Pet("pet_pudzianek", "Pudzianek", () -> ModItems.PET_PUDZIANEK, 0.0, 2.0, null, 0, 0.0, false, 0.0, false)); // +2 obrażeń
+		reg(new Pet("pet_pedziwiatr", "Pędziwiatr", () -> ModItems.PET_PEDZIWIATR, 0.0, 0.0, "speed", 1, 0.0, false, 0.0, false)); // stała Szybkość II
+		reg(new Pet("pet_pancernik", "Pancernik", () -> ModItems.PET_PANCERNIK, 0.0, 0.0, null, 0, 0.10, false, 0.0, false)); // -10% wszystkich obrażeń
+		reg(new Pet("pet_glodomorek", "Głodomorek", () -> ModItems.PET_GLODOMOREK, 0.0, 0.0, null, 0, 0.0, true, 0.0, false)); // nigdy nie głodny
+		reg(new Pet("pet_skalniaczek", "Skalniaczek", () -> ModItems.PET_SKALNIACZEK, 0.0, 0.0, null, 0, 0.0, false, 0.5, false)); // -50% obrażeń od dripstone
+		reg(new Pet("pet_biznesmenik", "Biznesmenik", () -> ModItems.PET_BIZNESMENIK, 0.0, 0.0, "speed", 1, 0.0, false, 0.0, true)); // x2 drop z surowców + Szybkość II
 	}
 
 	private static void reg(Pet p) {
@@ -72,6 +76,15 @@ public final class PetManager {
 	private static boolean spawning = false;
 
 	private PetManager() {
+	}
+
+	private static boolean isOre(net.minecraft.world.level.block.state.BlockState s) {
+		return s.is(net.minecraft.tags.BlockTags.COAL_ORES) || s.is(net.minecraft.tags.BlockTags.IRON_ORES)
+				|| s.is(net.minecraft.tags.BlockTags.COPPER_ORES) || s.is(net.minecraft.tags.BlockTags.GOLD_ORES)
+				|| s.is(net.minecraft.tags.BlockTags.LAPIS_ORES) || s.is(net.minecraft.tags.BlockTags.REDSTONE_ORES)
+				|| s.is(net.minecraft.tags.BlockTags.DIAMOND_ORES) || s.is(net.minecraft.tags.BlockTags.EMERALD_ORES)
+				|| s.is(net.minecraft.world.level.block.Blocks.NETHER_QUARTZ_ORE)
+				|| s.is(net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS);
 	}
 
 	private static Path file() {
@@ -215,6 +228,26 @@ public final class PetManager {
 			Pet pet = PETS.get(ACTIVE.get(sp.getUUID()));
 			if (pet != null && pet.reduce() > 0) {
 				sp.heal((float) (damageTaken * pet.reduce()));
+			}
+			// Skalniaczek: -50% obrażeń od dripstone (stalagmit i spadający stalaktyt).
+			if (pet != null && pet.dripReduce() > 0 && (source.is(DamageTypes.STALAGMITE) || source.is(DamageTypes.FALLING_STALACTITE))) {
+				sp.heal((float) (damageTaken * pet.dripReduce()));
+			}
+		});
+		// Biznesmenik: podwaja drop z rud (surowców). Pomija silk touch (żeby nie dublować samych bloków rudy).
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl) || !isOre(state)) {
+				return;
+			}
+			Pet pet = PETS.get(ACTIVE.get(sp.getUUID()));
+			if (pet == null || !pet.doubleOre()) {
+				return;
+			}
+			for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(state, sl, pos, blockEntity, sp, sp.getMainHandItem())) {
+				if (drop.getItem() == state.getBlock().asItem()) {
+					return; // silk touch - nie dublujemy
+				}
+				net.minecraft.world.level.block.Block.popResource(sl, pos, drop.copy());
 			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> despawn(handler.getPlayer().getUUID()));

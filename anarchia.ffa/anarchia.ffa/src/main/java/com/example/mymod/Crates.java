@@ -235,6 +235,8 @@ public final class Crates {
 		pets.add(simple(ModItems.PET_PEDZIWIATR, 1));
 		pets.add(simple(ModItems.PET_PANCERNIK, 1));
 		pets.add(simple(ModItems.PET_GLODOMOREK, 1));
+		pets.add(simple(ModItems.PET_SKALNIACZEK, 1));
+		pets.add(simple(ModItems.PET_BIZNESMENIK, 1));
 		add("pety", "Skrzynia Petów", ModItems.KLUCZ_PETY, pets);
 	}
 }

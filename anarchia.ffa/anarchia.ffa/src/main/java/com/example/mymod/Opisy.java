@@ -147,6 +147,10 @@ public final class Opisy {
 				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
 		put("pet_glodomorek", "Pet: nigdy nie stajesz się głodny.",
 				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
+		put("pet_skalniaczek", "Pet: -50% obrażeń od dripstone.",
+				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
+		put("pet_biznesmenik", "Pet: podwaja drop z surowców (rud) i Szybkość II.",
+				"Prawy klik przywołuje peta (znika z ekwipunku).", "Zdjęcie: /zdejmijpeta. Tylko 1 pet naraz.");
 		put("cudowna_latarnia", "Po postawieniu dostajesz Siłę II (10 s), Odporność II (20 s) i Regenerację I (20 s).",
 				"Postaw blok.", "Latarnia znika po 20 s.");
 		put("bomba_maksima", "Wysadza obszar 5 x 5 i 3 bloki w dół od klikniętego bloku.",
