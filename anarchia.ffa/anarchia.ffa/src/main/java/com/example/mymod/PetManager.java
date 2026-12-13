@@ -181,7 +181,7 @@ public final class PetManager {
 		ie.setUnlimitedLifetime();
 		ie.setNoGravity(true);
 		ie.setInvulnerable(true);
-		ie.addTag(TAG);
+		ie.setCustomName(Component.literal(TAG));
 		spawning = true;
 		try {
 			level.addFreshEntity(ie);
@@ -189,6 +189,39 @@ public final class PetManager {
 			spawning = false;
 		}
 		return ie;
+	}
+
+	private static boolean isPetEntity(ItemEntity ie) {
+		Component n = ie.getCustomName();
+		return n != null && TAG.equals(n.getString());
+	}
+
+	private static java.lang.reflect.Field syncField;
+	private static boolean syncFieldSearched = false;
+
+	/** Ustawia flagę "wyślij pozycję teraz" - nazwa pola zależy od wersji gry, więc szukamy jej refleksją. */
+	private static void forceSync(ItemEntity e) {
+		if (!syncFieldSearched) {
+			syncFieldSearched = true;
+			for (String name : new String[] { "hasImpulse", "needsSync", "hurtMarked" }) {
+				try {
+					java.lang.reflect.Field f = net.minecraft.world.entity.Entity.class.getField(name);
+					if (f.getType() == boolean.class) {
+						syncField = f;
+						break;
+					}
+				} catch (ReflectiveOperationException | RuntimeException ignored) {
+					// próbujemy następną nazwę
+				}
+			}
+		}
+		if (syncField != null) {
+			try {
+				syncField.setBoolean(e, true);
+			} catch (ReflectiveOperationException | RuntimeException ignored) {
+				syncField = null;
+			}
+		}
 	}
 
 	private static void follow(ServerPlayer p, ItemEntity e, long tick) {
@@ -203,7 +236,7 @@ public final class PetManager {
 			e.setPos(e.getX() + dx * 0.35, e.getY() + dy * 0.35, e.getZ() + dz * 0.35);
 		}
 		e.setDeltaMovement(Vec3.ZERO);
-		e.hasImpulse = true; // wymusza wysyłanie pozycji co tick (inaczej item aktualizuje się co sekundę)
+		forceSync(e); // wymusza wysyłanie pozycji co tick (inaczej item aktualizuje się co sekundę)
 	}
 
 	public static void initialize() {
@@ -216,7 +249,7 @@ public final class PetManager {
 		});
 		// Pet zapisany razem ze światem po restarcie wróciłby jako duplikat - kasujemy takie osierocone.
 		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-			if (!spawning && entity instanceof ItemEntity ie && ie.getTags().contains(TAG)) {
+			if (!spawning && entity instanceof ItemEntity ie && isPetEntity(ie)) {
 				ie.discard();
 			}
 		});
