@@ -19,10 +19,6 @@ public final class ZbrojeHandler {
 	}
 
 	private static final List<Gear> GEARS = List.of(
-			new Gear(List.of(ModItems.ZBROJA_DOLARA_HELM, ModItems.ZBROJA_DOLARA_KLATA, ModItems.ZBROJA_DOLARA_SPODNIE,
-					ModItems.ZBROJA_DOLARA_BUTY), 10, 10),
-			new Gear(List.of(ModItems.ANARCHICZNA_ZBROJA_2_HELM, ModItems.ANARCHICZNA_ZBROJA_2_KLATA,
-					ModItems.ANARCHICZNA_ZBROJA_2_SPODNIE, ModItems.ANARCHICZNA_ZBROJA_2_BUTY), 7, 7),
 			new Gear(List.of(ModItems.ANA_SET_2_HELM, ModItems.ANA_SET_2_KLATA, ModItems.ANA_SET_2_SPODNIE,
 					ModItems.ANA_SET_2_BUTY), 6, 6));
 

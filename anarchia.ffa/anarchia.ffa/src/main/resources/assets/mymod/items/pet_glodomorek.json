@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mymod:item/pet_glodomorek"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "ground",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mymod:item/pet_glodomorek_cube"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "mymod:item/pet_glodomorek"
+    }
   }
 }

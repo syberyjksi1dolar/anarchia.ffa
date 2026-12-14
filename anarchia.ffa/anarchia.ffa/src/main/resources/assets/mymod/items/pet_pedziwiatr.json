@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mymod:item/pet_pedziwiatr"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "ground",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mymod:item/pet_pedziwiatr_cube"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "mymod:item/pet_pedziwiatr"
+    }
   }
 }

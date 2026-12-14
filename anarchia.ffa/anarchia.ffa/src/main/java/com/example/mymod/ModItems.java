@@ -67,9 +67,6 @@ public class ModItems {
 	public static final Item SAKIEWKA = register("sakiewka", SakiewkaItem::new,
 			new Item.Properties().stacksTo(1));
 
-	public static final Item KREW_WAMPIRA = register("krew_wampira", KrewWampiraItem::new,
-			new Item.Properties().stacksTo(16));
-
 	public static final Item ZUPKA_WAMPIRA = register("zupka_wampira", KrewWampiraItem::new,
 			new Item.Properties().stacksTo(16));
 
@@ -125,12 +122,12 @@ public class ModItems {
 	public static final Item KOSA = register("kosa", KosaItem::new, new Item.Properties().stacksTo(1));
 
 	public static final Item KOSTKA_RUBIKA = register("kostka_rubika", KostkaRubikaItem::new,
-			new Item.Properties().stacksTo(1));
+			new Item.Properties().stacksTo(64));
 
 	public static final Item ROZA_KUPIDYNA = register("roza_kupidyna", Item::new, new Item.Properties().stacksTo(1));
 
 	public static final Item CIEPLE_MLEKO = register("cieple_mleko", CieploMlekoItem::new,
-			new Item.Properties().stacksTo(1));
+			new Item.Properties().stacksTo(64));
 
 	public static final Item ZLOTY_BILET = register("zloty_bilet", ZlotyBiletItem::new,
 			new Item.Properties().stacksTo(1));
@@ -150,7 +147,7 @@ public class ModItems {
 					.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
 	public static final Item TURBO_TRAP = register("turbo_trap", TurboTrapItem::new,
-			new Item.Properties().stacksTo(1));
+			new Item.Properties().stacksTo(64));
 
 	public static final Item LOPATA_GRINCHA = register("lopata_grincha", Item::new,
 			new Item.Properties().shovel(ToolMaterial.NETHERITE, 1.5F, -3.0F));
@@ -174,7 +171,7 @@ public class ModItems {
 			new Item.Properties().stacksTo(1));
 
 	public static final Item PIERNIK = register("piernik", PiernikItem::new,
-			new Item.Properties().stacksTo(1));
+			new Item.Properties().stacksTo(64));
 
 	public static final Item ZATRUTY_TRUNEK = register("zatruty_trunek", ZatrutyTrunekItem::new,
 			new Item.Properties().stacksTo(16));
@@ -455,53 +452,23 @@ public class ModItems {
 	public static final Item KSIEGA_ULASKAWIENIE = register("ksiega_ulaskawienia", p -> new KsiegaItem(p, KsiegaItem.ULASKAWIENIE), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_WAMPIRYZM = register("ksiega_wampiryzmu", p -> new KsiegaItem(p, KsiegaItem.WAMPIRYZM), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_WYTRZYMALOSC = register("ksiega_wytrzymalosci", p -> new KsiegaItem(p, KsiegaItem.WYTRZYMALOSC), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_SZCZESCIE = register("ksiega_szczescia", p -> new KsiegaItem(p, KsiegaItem.SZCZESCIE), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_SZYBKOSC = register("ksiega_szybkosci", p -> new KsiegaItem(p, KsiegaItem.SZYBKOSC), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_WOLNOSC = register("ksiega_wolnosci", p -> new KsiegaItem(p, KsiegaItem.WOLNOSC), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_SPADANIE = register("ksiega_spadania", p -> new KsiegaItem(p, KsiegaItem.SPADANIE), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_NIEPODPALENIE = register("ksiega_niepodpalenia", p -> new KsiegaItem(p, KsiegaItem.NIEPODPALENIE), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_MIM = register("ksiega_mima", p -> new KsiegaItem(p, KsiegaItem.MIM), new Item.Properties().stacksTo(16));
-
 	public static final Item KSIEGA_SPOWOLNIENIE = register("ksiega_spowolnienia", p -> new KsiegaItem(p, KsiegaItem.SPOWOLNIENIE), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_POSPIECH = register("ksiega_pospiechu", p -> new KsiegaItem(p, KsiegaItem.POSPIECH), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_ZATRUCIE = register("ksiega_zatrucia", p -> new KsiegaItem(p, KsiegaItem.ZATRUCIE), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_ZAMROZENIE = register("ksiega_zamrozenia", p -> new KsiegaItem(p, KsiegaItem.ZAMROZENIE), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_KZM = register("ksiega_kzm", p -> new KsiegaItem(p, KsiegaItem.KZM), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_PIORUNY = register("ksiega_piorunow", p -> new KsiegaItem(p, KsiegaItem.PIORUNY), new Item.Properties().stacksTo(16));
-
-	public static final Item KSIEGA_CIERNIE = register("ksiega_ciernie", p -> new KsiegaItem(p, KsiegaItem.CIERNIE), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_SERCA = register("ksiega_serc", p -> new KsiegaItem(p, KsiegaItem.SERCA), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_ODBICIE = register("ksiega_odbicia", p -> new KsiegaItem(p, KsiegaItem.ODBICIE), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_NIEWIDZIALNOSC = register("ksiega_niewidzialnosci", p -> new KsiegaItem(p, KsiegaItem.NIEWIDZIALNOSC), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_ODDYCHANIE = register("ksiega_oddychania", p -> new KsiegaItem(p, KsiegaItem.ODDYCHANIE), new Item.Properties().stacksTo(16));
-	public static final Item KSIEGA_AUTOWYTAPIANIE = register("ksiega_autowytapiania", p -> new KsiegaItem(p, KsiegaItem.AUTOWYTAPIANIE), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_MAGNES = register("ksiega_magnesu", p -> new KsiegaItem(p, KsiegaItem.MAGNES), new Item.Properties().stacksTo(16));
 	public static final Item KSIEGA_DOSWIADCZENIE = register("ksiega_doswiadczenia", p -> new KsiegaItem(p, KsiegaItem.DOSWIADCZENIE), new Item.Properties().stacksTo(16));
 
-	public static final Item RANGA_VIP = register("ranga_vip", p -> new RangaItem(p, "vip"), new Item.Properties().stacksTo(1)
-			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga VIP")
-					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xFFFF55).withBold(true))));
 	public static final Item RANGA_VIP_30 = register("ranga_vip_30", p -> new RangaItem(p, "vip", 30), new Item.Properties().stacksTo(1)
 			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga VIP (30 dni)")
 					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xFFFF55).withBold(true))));
-	public static final Item RANGA_SVIP = register("ranga_svip", p -> new RangaItem(p, "svip"), new Item.Properties().stacksTo(1)
-			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga SVIP")
-					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x2EB82E).withBold(true))));
 	public static final Item RANGA_SVIP_30 = register("ranga_svip_30", p -> new RangaItem(p, "svip", 30), new Item.Properties().stacksTo(1)
 			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga SVIP (30 dni)")
 					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x2EB82E).withBold(true))));
 	public static final Item RANGA_GVIP_30 = register("ranga_gvip_30", p -> new RangaItem(p, "gvip", 30), new Item.Properties().stacksTo(1)
 			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga GVIP (30 dni)")
 					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x5555FF).withBold(true))));
-	public static final Item RANGA_MVIP = register("ranga_mvip", p -> new RangaItem(p, "mvip"), new Item.Properties().stacksTo(1)
-			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga MVIP")
-					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x55FF55).withBold(true))));
-	public static final Item RANGA_GVIP = register("ranga_gvip", p -> new RangaItem(p, "gvip"), new Item.Properties().stacksTo(1)
-			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga GVIP")
-					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x5555FF).withBold(true))));
-	public static final Item RANGA_DVIP = register("ranga_dvip", p -> new RangaItem(p, "dvip"), new Item.Properties().stacksTo(1)
-			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga DVIP")
-					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x00AA00).withBold(true))));
 	public static final Item RANGA_TWORCA = register("ranga_tworca", p -> new RangaItem(p, "tworca"), new Item.Properties().stacksTo(1)
 			.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.literal("Ranga TWÓRCA")
 					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xAA00AA).withBold(true))));
@@ -509,8 +476,6 @@ public class ModItems {
 
 
 	// ===== 13 nowych eventówek =====
-	public static final Item KULKA_BALWANA = register("kulka_balwana", KulkaBalwanaItem::new,
-			new Item.Properties().stacksTo(32));
 	public static final Item DYNAMIT = register("dynamit", DynamitItem::new,
 			new Item.Properties().stacksTo(64));
 	public static final Item BOSKI_TOPOR = register("boski_topor", BoskiToporItem::new,
@@ -532,31 +497,6 @@ public class ModItems {
 
 
 	// ===== Zbroje (netherytowe, zaklęcia nakłada ZbrojeHandler) =====
-	public static final Item ZBROJA_DOLARA_HELM = register("zbroja_dolara_helm", Item::new,
-			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
-					net.minecraft.world.item.equipment.ArmorType.HELMET));
-	public static final Item ZBROJA_DOLARA_KLATA = register("zbroja_dolara_klata", Item::new,
-			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
-					net.minecraft.world.item.equipment.ArmorType.CHESTPLATE));
-	public static final Item ZBROJA_DOLARA_SPODNIE = register("zbroja_dolara_spodnie", Item::new,
-			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
-					net.minecraft.world.item.equipment.ArmorType.LEGGINGS));
-	public static final Item ZBROJA_DOLARA_BUTY = register("zbroja_dolara_buty", Item::new,
-			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
-					net.minecraft.world.item.equipment.ArmorType.BOOTS));
-	public static final Item ANARCHICZNA_ZBROJA_2_HELM = register("anarchiczna_zbroja_2_helm", Item::new,
-			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
-					net.minecraft.world.item.equipment.ArmorType.HELMET));
-	public static final Item ANARCHICZNA_ZBROJA_2_KLATA = register("anarchiczna_zbroja_2_klata", Item::new,
-			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
-					net.minecraft.world.item.equipment.ArmorType.CHESTPLATE));
-	public static final Item ANARCHICZNA_ZBROJA_2_SPODNIE = register("anarchiczna_zbroja_2_spodnie", Item::new,
-			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
-					net.minecraft.world.item.equipment.ArmorType.LEGGINGS));
-	public static final Item ANARCHICZNA_ZBROJA_2_BUTY = register("anarchiczna_zbroja_2_buty", Item::new,
-			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
-					net.minecraft.world.item.equipment.ArmorType.BOOTS));
-
 	public static final Item ANA_SET_2_HELM = register("ana_set_2_helm", Item::new,
 			new Item.Properties().humanoidArmor(net.minecraft.world.item.equipment.ArmorMaterials.NETHERITE,
 					net.minecraft.world.item.equipment.ArmorType.HELMET));

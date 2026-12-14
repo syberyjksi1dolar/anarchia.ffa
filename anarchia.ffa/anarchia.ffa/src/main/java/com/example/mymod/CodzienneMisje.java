@@ -286,8 +286,8 @@ public final class CodzienneMisje {
 		List<ItemStack> rewards = new ArrayList<>();
 		switch (i) {
 			case 0 -> {
-				rewards.add(Crates.enchanted(ra, ModItems.ANARCHICZNA_ZBROJA_2_HELM, Enchantments.UNBREAKING, 10, Enchantments.PROTECTION, 10));
-				rewards.add(Crates.enchanted(ra, ModItems.ANARCHICZNA_ZBROJA_2_BUTY, Enchantments.UNBREAKING, 10, Enchantments.PROTECTION, 10));
+				rewards.add(Crates.enchanted(ra, ModItems.ANA_SET_2_HELM, Enchantments.UNBREAKING, 10, Enchantments.PROTECTION, 10));
+				rewards.add(Crates.enchanted(ra, ModItems.ANA_SET_2_BUTY, Enchantments.UNBREAKING, 10, Enchantments.PROTECTION, 10));
 				rewards.add(Crates.enchanted(ra, Items.DIAMOND_CHESTPLATE, Enchantments.UNBREAKING, 5, Enchantments.PROTECTION, 5));
 				rewards.add(Crates.enchanted(ra, Items.DIAMOND_LEGGINGS, Enchantments.UNBREAKING, 5, Enchantments.PROTECTION, 5));
 			}

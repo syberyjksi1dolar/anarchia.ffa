@@ -60,28 +60,28 @@ public final class ZlotyBilet {
 		switch (i) {
 			case 0: return List.of(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, 64));
 			case 1: {
-				var pieces = new net.minecraft.world.item.Item[] {ModItems.ZBROJA_DOLARA_HELM, ModItems.ZBROJA_DOLARA_KLATA,
-						ModItems.ZBROJA_DOLARA_SPODNIE, ModItems.ZBROJA_DOLARA_BUTY};
+				var pieces = new net.minecraft.world.item.Item[] {ModItems.ANA_SET_2_HELM, ModItems.ANA_SET_2_KLATA,
+						ModItems.ANA_SET_2_SPODNIE, ModItems.ANA_SET_2_BUTY};
 				return List.of(new ItemStack(pieces[RNG.nextInt(pieces.length)]));
 			}
 			case 2: return List.of(new ItemStack(ModItems.ANARCHICZNY_KILOF));
 			case 3: return List.of(new ItemStack(ModItems.LIZAK));
-			case 4: return List.of(new ItemStack(ModItems.KREW_WAMPIRA, 16));
+			case 4: return List.of(new ItemStack(ModItems.ZUPKA_WAMPIRA, 16));
 			case 5: return List.of(new ItemStack(ModItems.MIM_HELM), new ItemStack(ModItems.MIM_KLATA),
 					new ItemStack(ModItems.MIM_SPODNIE), new ItemStack(ModItems.MIM_BUTY));
 			case 6: return List.of(new ItemStack(ModItems.PIRAT_HELM), new ItemStack(ModItems.PIRAT_KLATA),
 					new ItemStack(ModItems.PIRAT_SPODNIE), new ItemStack(ModItems.PIRAT_BUTY));
 			case 7: return List.of(new ItemStack(ModItems.KLUCZ_RZADKA, 16));
 			case 8: return List.of(new ItemStack(ModItems.KLUCZ_ANARCHICZNA, 32));
-			case 9: return List.of(new ItemStack(ModItems.RANGA_GVIP));
+			case 9: return List.of(new ItemStack(ModItems.RANGA_GVIP_30));
 			case 10: return List.of(new ItemStack(ModItems.KLUCZ_PETY, 4));
 			default: return List.of(new ItemStack(ModItems.KSIEGA_ULASKAWIENIE, 4));
 		}
 	}
 
-	private static final String[] LABELS = {"64 zaklęte złote jabłka", "1 przedmiot z dolarowego zestawu", "Anarchiczny kilof",
-			"Lizak", "16 krwi wampira", "Kostium Mima", "Kostium Pirata", "16 rzadkich kluczy",
-			"32 anarchiczne klucze", "Ranga GVIP", "4 klucze petów", "4 księgi ułaskawienia"};
+	private static final String[] LABELS = {"64 zaklęte złote jabłka", "1 część Ana Set 2", "Anarchiczny kilof",
+			"Lizak", "16 zupek wampira", "Kostium Mima", "Kostium Pirata", "16 rzadkich kluczy",
+			"32 anarchiczne klucze", "Ranga GVIP (30 dni)", "4 klucze petów", "4 księgi ułaskawienia"};
 
 	public static boolean openRewards(ServerPlayer p) {
 		SimpleContainer box = new SimpleContainer(27);

@@ -45,19 +45,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Rangi (vip, svip, mvip, gvip, dvip) i komendy: /vip /svip /mvip /gvip /dvip (dzienny kit rangi),
+ * Rangi (vip, svip, gvip) i komendy: /vip /svip /gvip (dzienny kit rangi),
  * /klucz (dzienne klucze rangi), /ranga, oraz dla administracji /dajrange i /gift.
  * Dane trzymane w config/anarchia_ffa_rangi.json. Administratorzy: nicki w config/anarchia_ffa_admini.txt
  * (jeden na linię) lub konsola serwera.
  */
 public final class RangiManager {
-	public static final String[] RANKS = { "vip", "svip", "mvip", "gvip", "dvip" };
+	public static final String[] RANKS = { "vip", "svip", "gvip" };
 	/** Kolory rang: VIP żółty, SVIP zielony, MVIP jasnozielony, GVIP niebieski, DVIP ciemnozielony, TWÓRCA fioletowy. */
-	public static final int[] RGB = { 0xFFFF55, 0x2EB82E, 0x55FF55, 0x5555FF, 0x00AA00 };
+	public static final int[] RGB = { 0xFFFF55, 0x2EB82E, 0x5555FF };
 	public static final int RGB_TWORCA = 0xAA00AA;
 	/** Przybliżone kolory dla drużyn scoreboardu (nick nad głową). */
-	private static final ChatFormatting[] COLORS = { ChatFormatting.YELLOW, ChatFormatting.GREEN, ChatFormatting.GREEN,
-			ChatFormatting.BLUE, ChatFormatting.DARK_GREEN };
+	private static final ChatFormatting[] COLORS = { ChatFormatting.YELLOW, ChatFormatting.GREEN, ChatFormatting.BLUE };
 	public static final String TWORCA = "tworca";
 	private static final long DAY_MS = 24L * 60L * 60L * 1000L;
 
@@ -302,62 +301,61 @@ public final class RangiManager {
 		return s;
 	}
 
-	/** Przedmioty kitu danej rangi: diamentowy (VIP, SVIP) lub netherytowy (MVIP+) zestaw, jedzenie, wiadra i dodatki. */
+	/** Przedmiot z listą zaklęć podaną jako pary (klucz, poziom). */
 	@SuppressWarnings("unchecked")
+	private static ItemStack mk(RegistryAccess ra, Item item, Object... pairs) {
+		ItemStack s = new ItemStack(item);
+		for (int i = 0; i + 1 < pairs.length; i += 2) {
+			ench(ra, s, (ResourceKey<Enchantment>) pairs[i], (Integer) pairs[i + 1]);
+		}
+		return s;
+	}
+
+	/** Przedmioty kitu rangi: 1 = VIP, 2 = SVIP, 3 = GVIP (wg zrzutów od właściciela). */
 	private static List<ItemStack> kitItems(int need, RegistryAccess ra) {
-		int lvl = 2 + need; // poziom zaklęć: VIP 3, SVIP 4, MVIP 5, GVIP 6, DVIP 7
-		boolean nether = need >= 3;
 		List<ItemStack> items = new ArrayList<>();
 		if (need == 3) {
-			// Kit MVIP wg zrzutu: zbroja, miecz, kilof i buława (netheryt), mięso, ramki, jabłka, serce, zmianki.
-			items.add(gear(ra, Items.NETHERITE_HELMET, lvl, Enchantments.UNBREAKING, Enchantments.PROTECTION));
-			items.add(gear(ra, Items.NETHERITE_CHESTPLATE, lvl, Enchantments.UNBREAKING, Enchantments.PROTECTION));
-			items.add(gear(ra, Items.NETHERITE_LEGGINGS, lvl, Enchantments.UNBREAKING, Enchantments.PROTECTION));
-			items.add(gear(ra, Items.NETHERITE_BOOTS, lvl, Enchantments.UNBREAKING, Enchantments.PROTECTION));
-			ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
-			ench(ra, sword, Enchantments.SHARPNESS, 7);
-			ench(ra, sword, Enchantments.UNBREAKING, 7);
-			ench(ra, sword, Enchantments.FIRE_ASPECT, 3);
-			ench(ra, sword, Enchantments.SWEEPING_EDGE, 4);
-			items.add(sword);
-			items.add(gear(ra, Items.NETHERITE_PICKAXE, lvl, Enchantments.UNBREAKING, Enchantments.EFFICIENCY));
-			items.add(new ItemStack(Items.COOKED_BEEF, 64));
-			items.add(new ItemStack(Items.COOKED_PORKCHOP, 64));
-			items.add(new ItemStack(Items.COOKED_MUTTON, 64));
-			items.add(new ItemStack(Items.ITEM_FRAME, 64));
-			items.add(new ItemStack(Items.GOLDEN_APPLE, 32));
-			items.add(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, 3));
-			items.add(new ItemStack(ModItems.SERCE_ZYCIA, 1));
-			items.add(new ItemStack(ModItems.ZMIANKI, 5));
-			items.add(gear(ra, Items.MACE, lvl, Enchantments.UNBREAKING));
+			// GVIP
+			items.add(mk(ra, Items.DIAMOND_HELMET, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.AQUA_AFFINITY, 1, Enchantments.RESPIRATION, 3));
+			items.add(mk(ra, Items.DIAMOND_CHESTPLATE, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3));
+			items.add(mk(ra, Items.DIAMOND_LEGGINGS, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3));
+			items.add(mk(ra, Items.DIAMOND_BOOTS, Enchantments.FEATHER_FALLING, 4, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3));
+			items.add(mk(ra, Items.DIAMOND_SWORD, Enchantments.SHARPNESS, 5, Enchantments.UNBREAKING, 3));
+			items.add(mk(ra, Items.DIAMOND_HOE, Enchantments.EFFICIENCY, 5, Enchantments.UNBREAKING, 3));
+			items.add(mk(ra, Items.DIAMOND_AXE, Enchantments.EFFICIENCY, 5, Enchantments.UNBREAKING, 3));
+			items.add(mk(ra, Items.DIAMOND_PICKAXE, Enchantments.FORTUNE, 3, Enchantments.UNBREAKING, 3, Enchantments.EFFICIENCY, 5));
+			items.add(mk(ra, Items.DIAMOND_SHOVEL, Enchantments.EFFICIENCY, 5, Enchantments.UNBREAKING, 3));
+			items.add(new ItemStack(ModItems.KLUCZ_EPICKA, 1));
+			items.add(new ItemStack(ModItems.KLUCZ_RZADKA, 1));
+			items.add(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, 1));
+			items.add(new ItemStack(Items.GOLDEN_APPLE, 12));
+			items.add(new ItemStack(Items.ANVIL));
+			items.add(new ItemStack(Items.ENDER_CHEST));
+			items.add(new ItemStack(Items.ENCHANTING_TABLE));
+			items.add(new ItemStack(Items.BOOKSHELF, 15));
+			items.add(new ItemStack(ModItems.ENDER_ROZSZERZENIE, 2));
 			return items;
 		}
-		items.add(gear(ra, nether ? Items.NETHERITE_HELMET : Items.DIAMOND_HELMET, lvl, Enchantments.UNBREAKING, Enchantments.PROTECTION));
-		items.add(gear(ra, nether ? Items.NETHERITE_CHESTPLATE : Items.DIAMOND_CHESTPLATE, lvl, Enchantments.UNBREAKING, Enchantments.PROTECTION));
-		items.add(gear(ra, nether ? Items.NETHERITE_LEGGINGS : Items.DIAMOND_LEGGINGS, lvl, Enchantments.UNBREAKING, Enchantments.PROTECTION));
-		items.add(gear(ra, nether ? Items.NETHERITE_BOOTS : Items.DIAMOND_BOOTS, lvl, Enchantments.UNBREAKING, Enchantments.PROTECTION));
-		items.add(gear(ra, nether ? Items.NETHERITE_SHOVEL : Items.DIAMOND_SHOVEL, lvl, Enchantments.UNBREAKING, Enchantments.EFFICIENCY));
-		items.add(gear(ra, nether ? Items.NETHERITE_PICKAXE : Items.DIAMOND_PICKAXE, lvl, Enchantments.UNBREAKING, Enchantments.EFFICIENCY));
-		items.add(gear(ra, nether ? Items.NETHERITE_AXE : Items.DIAMOND_AXE, lvl, Enchantments.UNBREAKING, Enchantments.EFFICIENCY));
-		if (need >= 2) {
-			items.add(gear(ra, nether ? Items.NETHERITE_HOE : Items.DIAMOND_HOE, lvl, Enchantments.UNBREAKING, Enchantments.EFFICIENCY));
-		}
-		items.add(gear(ra, nether ? Items.NETHERITE_SWORD : Items.DIAMOND_SWORD, lvl, Enchantments.UNBREAKING, Enchantments.SHARPNESS));
-		items.add(new ItemStack(Items.GOLDEN_APPLE, need == 1 ? 5 : 15));
-		if (need >= 2) {
-			items.add(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, need - 1));
-		}
-		items.add(new ItemStack(Items.WATER_BUCKET));
-		items.add(new ItemStack(Items.LAVA_BUCKET));
-		items.add(new ItemStack(Items.ITEM_FRAME, need == 1 ? 32 : 64));
-		items.add(new ItemStack(Items.ENDER_CHEST, need == 1 ? 1 : 4));
-		items.add(new ItemStack(Items.COOKED_BEEF, 64));
-		if (need >= 2) {
-			items.add(new ItemStack(Items.COOKED_PORKCHOP, 64));
-			items.add(new ItemStack(ModItems.ZMIANKI, need - 1));
-		}
-		if (need >= 3) {
-			items.add(new ItemStack(ModItems.SERCE_ZYCIA, need >= 5 ? 2 : 1));
+		boolean svip = need == 2;
+		int prot = svip ? 3 : 2;
+		int eff = svip ? 4 : 3;
+		int unb = svip ? 3 : 1;
+		items.add(mk(ra, Items.DIAMOND_HELMET, Enchantments.PROTECTION, prot));
+		items.add(mk(ra, Items.DIAMOND_CHESTPLATE, Enchantments.PROTECTION, prot));
+		items.add(mk(ra, Items.DIAMOND_LEGGINGS, Enchantments.PROTECTION, prot));
+		items.add(mk(ra, Items.DIAMOND_BOOTS, Enchantments.PROTECTION, prot));
+		items.add(mk(ra, Items.DIAMOND_SWORD, Enchantments.SHARPNESS, svip ? 5 : 3));
+		items.add(mk(ra, Items.DIAMOND_HOE, Enchantments.EFFICIENCY, eff, Enchantments.UNBREAKING, unb));
+		items.add(mk(ra, Items.DIAMOND_AXE, Enchantments.EFFICIENCY, eff, Enchantments.UNBREAKING, unb));
+		items.add(mk(ra, Items.DIAMOND_PICKAXE, Enchantments.EFFICIENCY, eff, Enchantments.UNBREAKING, unb));
+		items.add(mk(ra, Items.DIAMOND_SHOVEL, Enchantments.EFFICIENCY, eff, Enchantments.UNBREAKING, unb));
+		items.add(new ItemStack(Items.GOLDEN_APPLE, svip ? 8 : 4));
+		if (svip) {
+			items.add(new ItemStack(Items.LEATHER, 16));
+			items.add(new ItemStack(Items.SUGAR_CANE, 16));
+			items.add(new ItemStack(Items.IRON_INGOT, 32));
+			items.add(new ItemStack(ModItems.KLUCZ_RZADKA, 1));
+			items.add(new ItemStack(ModItems.ZMIANKI, 1));
 		}
 		return items;
 	}
@@ -411,14 +409,6 @@ public final class RangiManager {
 		return 1;
 	}
 
-	/** Klucze dla rangi: pary (id skrzyni, liczba). Rzadkie to zielone, epickie fioletowe. */
-	private static final String[][][] KEY_REWARDS = {
-			{ { "rzadka", "1" } },
-			{ { "rzadka", "2" }, { "epicka", "1" } },
-			{ { "rzadka", "5" }, { "epicka", "1" }, { "anarchiczna", "1" } },
-			{ { "rzadka", "5" }, { "epicka", "3" }, { "anarchiczna", "2" } },
-			{ { "rzadka", "5" }, { "epicka", "5" }, { "anarchiczna", "3" }, { "pety", "1" } } };
-
 	/** Klucze rangi; tier 0 = TWÓRCA: po 10 kluczy każdego rodzaju. */
 	private static List<ItemStack> keyItems(int tier) {
 		List<ItemStack> items = new ArrayList<>();
@@ -427,12 +417,6 @@ public final class RangiManager {
 				items.add(new ItemStack(c.key(), 10));
 			}
 			return items;
-		}
-		for (String[] r : KEY_REWARDS[tier - 1]) {
-			Crates.Crate c = Crates.get(r[0]);
-			if (c != null) {
-				items.add(new ItemStack(c.key(), Integer.parseInt(r[1])));
-			}
 		}
 		return items;
 	}
@@ -499,14 +483,10 @@ public final class RangiManager {
 			src.sendFailure(Component.literal("Tej komendy może użyć tylko gracz."));
 			return 0;
 		}
-		int lvl = level(p);
-		if (lvl > 0) {
-			return keys(src, lvl);
-		}
 		if (isCreator(p)) {
 			return keys(src, 0);
 		}
-		src.sendFailure(Component.literal("Nie masz żadnej rangi. Dostępne rangi: VIP, SVIP, MVIP, GVIP, DVIP, TWÓRCA."));
+		src.sendFailure(Component.literal("Klucze dostępne tylko dla rangi TWÓRCA. Nie masz żadnej rangi. Dostępne rangi: VIP, SVIP, GVIP, TWÓRCA."));
 		return 0;
 	}
 
@@ -514,7 +494,7 @@ public final class RangiManager {
 	private static int keysRank(CommandSourceStack src, String name) {
 		int tier = tierOf(name);
 		if (tier < 0) {
-			src.sendFailure(Component.literal("Nieznana ranga. Dostępne: vip, svip, mvip, gvip, dvip, tworca."));
+			src.sendFailure(Component.literal("Nieznana ranga. Dostępne: vip, svip, gvip, tworca."));
 			return 0;
 		}
 		return keys(src, tier);
@@ -544,7 +524,7 @@ public final class RangiManager {
 		all = all.copy().append(Component.literal("[").withStyle(ChatFormatting.GRAY)).append(creatorName())
 				.append(Component.literal("]").withStyle(ChatFormatting.GRAY));
 		p.sendSystemMessage(all);
-		p.sendSystemMessage(Component.literal("Komendy: /vip /svip /mvip /gvip /dvip (kit na 24 h), /klucze oraz /klucze [ranga] (klucze na 24 h)."));
+		p.sendSystemMessage(Component.literal("Komendy: /vip /svip /gvip (kit na 24 h)."));
 		return 1;
 	}
 
@@ -619,7 +599,7 @@ public final class RangiManager {
 			valid |= s.equals(r);
 		}
 		if (!valid) {
-			src.sendFailure(Component.literal("Nieznana ranga. Dostępne: vip, svip, mvip, gvip, dvip, tworca, brak."));
+			src.sendFailure(Component.literal("Nieznana ranga. Dostępne: vip, svip, gvip, tworca, brak."));
 			return 0;
 		}
 		data(target).rank = r.equals("brak") ? "" : r;
@@ -661,10 +641,6 @@ public final class RangiManager {
 				.executes(ctx -> keysOwn(ctx.getSource()))
 				.then(Commands.argument("ranga", StringArgumentType.word())
 						.executes(ctx -> keysRank(ctx.getSource(), StringArgumentType.getString(ctx, "ranga")))));
-		for (int i = 0; i < RANKS.length; i++) {
-			final int tier = i + 1;
-			d.register(Commands.literal("klucze" + RANKS[i]).executes(ctx -> keys(ctx.getSource(), tier)));
-		}
 		d.register(Commands.literal("ranga").executes(ctx -> info(ctx.getSource())));
 		d.register(Commands.literal("admin")
 				.then(Commands.argument("gracz", StringArgumentType.word())

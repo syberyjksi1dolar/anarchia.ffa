@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Różdżka Iluzjonisty: prawy klik = niewidzialność i klon, lewy klik = szczęki Evokera (patrz RozdzkaIluzjonistyManager). */
+/** Różdżka Iluzjonisty: prawy klik = szczęki Evokera (7 bloków długości, 3 szerokości), lewy klik = niewidzialność i klon (patrz RozdzkaIluzjonistyManager). */
 public class RozdzkaIluzjonistyItem extends Item {
 	public RozdzkaIluzjonistyItem(Properties properties) {
 		super(properties);
@@ -24,8 +24,8 @@ public class RozdzkaIluzjonistyItem extends Item {
 		if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
 			RozdzkaIluzjonistyManager.markRightClick(serverPlayer);
 			if (!player.getCooldowns().isOnCooldown(stack)) {
-				RozdzkaIluzjonistyManager.invisibility(serverLevel, serverPlayer);
-				player.getCooldowns().addCooldown(stack, RozdzkaIluzjonistyManager.RIGHT_COOLDOWN_TICKS);
+				RozdzkaIluzjonistyManager.fangs(serverLevel, serverPlayer);
+				player.getCooldowns().addCooldown(stack, RozdzkaIluzjonistyManager.LEFT_COOLDOWN_TICKS);
 			}
 		}
 		return InteractionResult.SUCCESS;

@@ -123,21 +123,27 @@ public final class PetManager {
 		}
 	}
 
-	/** Przywołuje peta; false gdy gracz ma już jakiegoś. */
+	/** Przywołuje peta. Jeśli gracz ma już jakiegoś, tamten wraca do jego ekwipunku, a nowy go zastępuje. */
 	public static boolean summon(ServerPlayer p, String petId) {
 		Pet pet = PETS.get(petId);
 		if (pet == null) {
 			return false;
 		}
-		if (ACTIVE.containsKey(p.getUUID())) {
-			p.sendSystemMessage(Component.literal("Masz już przywołanego peta! Zdejmij go komendą /zdejmijpeta.")
-					.withStyle(ChatFormatting.RED));
-			return false;
+		Pet old = PETS.get(ACTIVE.get(p.getUUID()));
+		if (old != null) {
+			despawn(p.getUUID());
+			ItemStack back = new ItemStack(old.item().get());
+			if (!p.getInventory().add(back)) {
+				p.drop(back, false);
+			}
+			p.sendSystemMessage(Component.literal("Zamieniono peta: " + old.name() + " -> " + pet.name() + ". Stary pet wrócił do ekwipunku.")
+					.withStyle(ChatFormatting.GREEN));
+		} else {
+			p.sendSystemMessage(Component.literal("Przywołano peta: " + pet.name() + ". Zdejmiesz go komendą /zdejmijpeta.")
+					.withStyle(ChatFormatting.GREEN));
 		}
 		ACTIVE.put(p.getUUID(), petId);
 		save();
-		p.sendSystemMessage(Component.literal("Przywołano peta: " + pet.name() + ". Zdejmiesz go komendą /zdejmijpeta.")
-				.withStyle(ChatFormatting.GREEN));
 		return true;
 	}
 
@@ -226,14 +232,16 @@ public final class PetManager {
 
 	private static void follow(ServerPlayer p, ItemEntity e, long tick) {
 		double yaw = Math.toRadians(p.getYRot());
-		double tx = p.getX() + Math.sin(yaw) * 0.9 - Math.cos(yaw) * 0.7;
-		double tz = p.getZ() - Math.cos(yaw) * 0.9 - Math.sin(yaw) * 0.7;
-		double ty = p.getY() + 0.9 + 0.12 * Math.sin(tick * 0.1);
+		// prawe ramię: 0.45 w prawo i 0.1 do tyłu, nad ramieniem (y + 1.55; przy skradaniu niżej)
+		double side = 0.45, back = 0.1;
+		double tx = p.getX() + Math.sin(yaw) * back - Math.cos(yaw) * side;
+		double tz = p.getZ() - Math.cos(yaw) * back - Math.sin(yaw) * side;
+		double ty = p.getY() + (p.isCrouching() ? 1.3 : 1.55) + 0.03 * Math.sin(tick * 0.15);
 		double dx = tx - e.getX(), dy = ty - e.getY(), dz = tz - e.getZ();
 		if (dx * dx + dy * dy + dz * dz > 36.0) {
 			e.setPos(tx, ty, tz);
 		} else {
-			e.setPos(e.getX() + dx * 0.35, e.getY() + dy * 0.35, e.getZ() + dz * 0.35);
+			e.setPos(e.getX() + dx * 0.6, e.getY() + dy * 0.6, e.getZ() + dz * 0.6);
 		}
 		e.setDeltaMovement(Vec3.ZERO);
 		forceSync(e); // wymusza wysyłanie pozycji co tick (inaczej item aktualizuje się co sekundę)

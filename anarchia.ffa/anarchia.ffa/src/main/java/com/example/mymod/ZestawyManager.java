@@ -44,8 +44,8 @@ public final class ZestawyManager {
 
 	private static void fill(SimpleContainer box, RegistryAccess ra) {
 		box.clearContent();
-		box.setItem(INFO, named(Items.CHEST, 1, "Paczka Dolara", ChatFormatting.GOLD, "Dolarowy set: zbroja dolara,", "netherytowy miecz i kilof.", "Kliknij przedmiot, aby go wziąć."));
-		Item[] armor = {ModItems.ZBROJA_DOLARA_HELM, ModItems.ZBROJA_DOLARA_KLATA, ModItems.ZBROJA_DOLARA_SPODNIE, ModItems.ZBROJA_DOLARA_BUTY};
+		box.setItem(INFO, named(Items.CHEST, 1, "Paczka Dolara", ChatFormatting.GOLD, "Dolarowy set: Ana Set 2,", "netherytowy miecz i kilof.", "Kliknij przedmiot, aby go wziąć."));
+		Item[] armor = {ModItems.ANA_SET_2_HELM, ModItems.ANA_SET_2_KLATA, ModItems.ANA_SET_2_SPODNIE, ModItems.ANA_SET_2_BUTY};
 		for (int i = 0; i < 4; i++) {
 			box.setItem(ARMOR[i], Crates.enchanted(ra, armor[i], Enchantments.UNBREAKING, 10, Enchantments.PROTECTION, 10));
 		}

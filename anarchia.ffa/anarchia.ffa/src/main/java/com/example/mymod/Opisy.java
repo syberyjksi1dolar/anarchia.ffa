@@ -125,8 +125,8 @@ public final class Opisy {
 				"Trzymaj w ręce i walcz.", "Można go ulepszyć przedmiotem Zmianki.");
 		put("totem_ulaskawienia", "Gdy umierasz, nie tracisz przedmiotów (wracają po odrodzeniu). Totem się zużywa.",
 				"Trzymaj w lewej ręce.", "Giniesz normalnie, tylko przedmioty zostają.");
-		put("rozdzka_iluzjonisty", "Lewy klik: 7 par szczęk Evokera przed tobą (każda 5 serc). Prawy klik: niewidzialność 5 s, klon biegnący prosto 5 s, a przez 30 s +2 serca i Szybkość II.",
-				"Lewy albo prawy klik.", "Cooldown: lewy 10 s, prawy 40 s.");
+		put("rozdzka_iluzjonisty", "Prawy klik: szczęki Evokera na polu 7 bloków długości i 3 szerokości przed tobą (każda 5 serc). Lewy klik: niewidzialność 5 s, klon biegnący prosto 5 s, a przez 30 s +2 serca i Szybkość II.",
+				"Lewy albo prawy klik.", "Cooldown: prawy 10 s, lewy 40 s.");
 		put("blok_widmo", "Po postawieniu od razu znika i zadaje 10 HP bytom w promieniu 5 bloków.",
 				"Postaw blok.", "Cooldown 2 min.");
 		put("wzmocniona_elytra", "Elytra z licznikiem 0-100%. Im dłużej lecisz, tym szybciej się ładuje. Przy 100% wlecenie w byta zadaje mu 10 HP.",

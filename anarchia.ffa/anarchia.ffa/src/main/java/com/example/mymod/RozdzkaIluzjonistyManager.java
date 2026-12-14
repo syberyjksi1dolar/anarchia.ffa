@@ -53,14 +53,14 @@ public final class RozdzkaIluzjonistyManager {
 
 	public static void initialize() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			// Lewy klik = machnięcie ręką z różdżką (nie liczymy prawego kliku, który też macha).
+			// Lewy klik (machnięcie ręką z różdżką) = niewidzialność i klon; prawego kliku, który też macha, nie liczymy.
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				ItemStack held = player.getMainHandItem();
 				if (held.is(ModItems.ROZDZKA_ILUZJONISTY) && player.swinging && player.swingTime <= 0
 						&& !RIGHT_CLICKED.contains(player.getUUID())
 						&& !player.getCooldowns().isOnCooldown(held)) {
-					fangs((ServerLevel) player.level(), player);
-					player.getCooldowns().addCooldown(held, LEFT_COOLDOWN_TICKS);
+					invisibility((ServerLevel) player.level(), player);
+					player.getCooldowns().addCooldown(held, RIGHT_COOLDOWN_TICKS);
 				}
 			}
 			RIGHT_CLICKED.clear();
@@ -92,23 +92,28 @@ public final class RozdzkaIluzjonistyManager {
 		});
 	}
 
-	private static void fangs(ServerLevel level, ServerPlayer player) {
+	/** Prawy klik: szczęki Evokera na polu 7 bloków długości i 3 bloki szerokości przed graczem. */
+	public static void fangs(ServerLevel level, ServerPlayer player) {
 		float yaw = player.getYRot();
 		double rad = Math.toRadians(yaw);
 		double dx = -Math.sin(rad);
 		double dz = Math.cos(rad);
+		double sx = Math.cos(rad); // kierunek w bok
+		double sz = Math.sin(rad);
 		for (int i = 1; i <= FANGS; i++) {
-			double x = player.getX() + dx * i;
-			double z = player.getZ() + dz * i;
-			double y = groundY(level, x, player.getY(), z);
-			EvokerFangs fang = EntityType.EVOKER_FANGS.create(level, EntitySpawnReason.TRIGGERED);
-			if (fang == null) {
-				continue;
+			for (int w = -1; w <= 1; w++) {
+				double x = player.getX() + dx * i + sx * w;
+				double z = player.getZ() + dz * i + sz * w;
+				double y = groundY(level, x, player.getY(), z);
+				EvokerFangs fang = EntityType.EVOKER_FANGS.create(level, EntitySpawnReason.TRIGGERED);
+				if (fang == null) {
+					continue;
+				}
+				fang.setPos(x, y, z);
+				fang.setYRot(yaw);
+				fang.setOwner(player);
+				level.addFreshEntity(fang);
 			}
-			fang.setPos(x, y, z);
-			fang.setYRot(yaw);
-			fang.setOwner(player);
-			level.addFreshEntity(fang);
 		}
 	}
 

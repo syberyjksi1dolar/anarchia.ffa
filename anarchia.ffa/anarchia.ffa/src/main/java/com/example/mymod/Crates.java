@@ -162,10 +162,10 @@ public final class Crates {
 		// ---------- Pozostałe skrzynie: nagrody czekają na listę od właściciela ----------
 		// ---------- EPICKA (równe szanse) - według screena od właściciela ----------
 		List<Entry> epic = new ArrayList<>();
-		epic.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_HELM, 1));
-		epic.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_KLATA, 1));
-		epic.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_SPODNIE, 1));
-		epic.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_BUTY, 1));
+		epic.add(simple(ModItems.ANA_SET_2_HELM, 1));
+		epic.add(simple(ModItems.ANA_SET_2_KLATA, 1));
+		epic.add(simple(ModItems.ANA_SET_2_SPODNIE, 1));
+		epic.add(simple(ModItems.ANA_SET_2_BUTY, 1));
 		epic.add(custom(Crates::anaMiecz));
 		epic.add(custom(ra -> enchanted(ra, ModItems.ANARCHICZNY_KILOF, Enchantments.FORTUNE, 5, Enchantments.EFFICIENCY, 10,
 				Enchantments.UNBREAKING, 10)));
@@ -202,10 +202,6 @@ public final class Crates {
 		anar.add(simple(ModItems.ANA_SET_2_KLATA, 1));
 		anar.add(simple(ModItems.ANA_SET_2_SPODNIE, 1));
 		anar.add(simple(ModItems.ANA_SET_2_BUTY, 1));
-		anar.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_HELM, 1));
-		anar.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_KLATA, 1));
-		anar.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_SPODNIE, 1));
-		anar.add(simple(ModItems.ANARCHICZNA_ZBROJA_2_BUTY, 1));
 		anar.add(custom(Crates::anaMiecz));
 		anar.add(custom(ra -> enchanted(ra, Items.NETHERITE_PICKAXE, Enchantments.FORTUNE, 5, Enchantments.EFFICIENCY, 10,
 				Enchantments.UNBREAKING, 10)));
