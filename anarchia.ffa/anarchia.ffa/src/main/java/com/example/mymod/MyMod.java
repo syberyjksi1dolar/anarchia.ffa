@@ -44,6 +44,7 @@ public class MyMod implements ModInitializer {
 		WzmocnionaElytraHandler.initialize();
 		SakiewkaItem.initialize();
 		LatarniaManager.initialize();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(BlokWidmoBlock::tickRestore);
 		WampirzeJablkoItem.initialize();
 		WedkaNielotaManager.initialize();
 		ZmutowanyCreeperManager.initialize();

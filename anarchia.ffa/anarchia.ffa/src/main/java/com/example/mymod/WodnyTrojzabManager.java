@@ -38,6 +38,7 @@ public final class WodnyTrojzabManager {
 	public static final double RADIUS = 5.0;                       // promień wybuchu (bloki)
 	public static final float DAMAGE = 10.0F;                      // 10 HP = 5 serc
 	public static final float FIRE_SECONDS = 8.0F;
+	public static final double KNOCKBACK = 1.5;                    // siła odepchnięcia od piorunu
 	private static final int MAX_FLIGHT_TICKS = 5 * 20;            // po 5 s w locie trójząb znika
 
 	private static final Map<UUID, Long> TORPEDO_READY_AT = new HashMap<>();
@@ -69,12 +70,12 @@ public final class WodnyTrojzabManager {
 		return (int) Math.ceil((readyAt - now) / 20.0);
 	}
 
-	/** Prawy klik: torpeda bez wody. */
-	public static void tryTorpedo(ServerLevel level, ServerPlayer player) {
+	/** SHIFT + prawy klik: torpeda bez wody (wystrzał ciebie). */
+	public static boolean tryTorpedo(ServerLevel level, ServerPlayer player) {
 		long now = level.getGameTime();
 		int left = secondsLeft(TORPEDO_READY_AT, player, now);
 		if (left > 0) {
-			return;
+			return false;
 		}
 
 		Vec3 look = player.getLookAngle();
@@ -84,14 +85,15 @@ public final class WodnyTrojzabManager {
 		level.playSound(null, player.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 1.0F);
 
 		TORPEDO_READY_AT.put(player.getUUID(), now + TORPEDO_COOLDOWN_TICKS);
+		return true;
 	}
 
-	/** Prawy klik + shift: wystrzał trójzębu. */
-	public static void tryThrow(ServerLevel level, ServerPlayer player) {
+	/** Prawy klik: wystrzał trójzębu. */
+	public static boolean tryThrow(ServerLevel level, ServerPlayer player) {
 		long now = level.getGameTime();
 		int left = secondsLeft(THROW_READY_AT, player, now);
 		if (left > 0) {
-			return;
+			return false;
 		}
 
 		ThrownTrident trident = new ThrownTrident(level, player, new ItemStack(ModItems.WODNY_TROJZAB));
@@ -101,6 +103,7 @@ public final class WodnyTrojzabManager {
 		level.playSound(null, player.blockPosition(), SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 1.0F, 1.2F);
 
 		THROW_READY_AT.put(player.getUUID(), now + THROW_COOLDOWN_TICKS);
+		return true;
 	}
 
 	private static void tick() {
@@ -174,6 +177,12 @@ public final class WodnyTrojzabManager {
 			}
 			victim.hurtServer(level, source, DAMAGE);
 			victim.igniteForSeconds(FIRE_SECONDS);
+			// odepchnięcie od miejsca uderzenia pioruna
+			Vec3 away = victim.position().subtract(at);
+			Vec3 dir = new Vec3(away.x, 0.0, away.z);
+			dir = dir.lengthSqr() < 0.0001 ? new Vec3(0.0, 0.0, 0.0) : dir.normalize();
+			victim.setDeltaMovement(dir.x * KNOCKBACK, 0.5, dir.z * KNOCKBACK);
+			victim.hurtMarked = true;
 		}
 
 		// Ogień na ziemi w promieniu 5 bloków: tam, gdzie jest powietrze nad pełnym blokiem.

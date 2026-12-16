@@ -24,8 +24,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Różdżka Iluzjonisty:
- *  - lewy klik (machnięcie): 7 par szczęk Evokera przed tobą, każda 5 serc (10 punktów); cooldown 10 s,
- *  - prawy klik: niewidzialność na 5 s bez cząsteczek, klon biegnący prosto 5 s, a przez 30 s +2 serca i Szybkość II; cooldown 40 s.
+ *  - LPM (machnięcie): szczęki Evokera atakujące przeciwników na wprost (7 bloków długości, 3 szerokości), każda 5 serc; cooldown 10 s,
+ *  - PPM: niewidzialność na 5 s bez cząsteczek, klon biegnący prosto 5 s, a przez 30 s +2 serca i Szybkość II; cooldown 40 s.
  */
 public final class RozdzkaIluzjonistyManager {
 	public static final int LEFT_COOLDOWN_TICKS = 10 * 20;
@@ -53,14 +53,14 @@ public final class RozdzkaIluzjonistyManager {
 
 	public static void initialize() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			// Lewy klik (machnięcie ręką z różdżką) = niewidzialność i klon; prawego kliku, który też macha, nie liczymy.
+			// Lewy klik (machnięcie ręką z różdżką) = szczęki Evokera; prawego kliku, który też macha, nie liczymy.
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				ItemStack held = player.getMainHandItem();
 				if (held.is(ModItems.ROZDZKA_ILUZJONISTY) && player.swinging && player.swingTime <= 0
 						&& !RIGHT_CLICKED.contains(player.getUUID())
 						&& !player.getCooldowns().isOnCooldown(held)) {
-					invisibility((ServerLevel) player.level(), player);
-					player.getCooldowns().addCooldown(held, RIGHT_COOLDOWN_TICKS);
+					fangs((ServerLevel) player.level(), player);
+					player.getCooldowns().addCooldown(held, LEFT_COOLDOWN_TICKS);
 				}
 			}
 			RIGHT_CLICKED.clear();
@@ -92,7 +92,7 @@ public final class RozdzkaIluzjonistyManager {
 		});
 	}
 
-	/** Prawy klik: szczęki Evokera na polu 7 bloków długości i 3 bloki szerokości przed graczem. */
+	/** LPM: szczęki Evokera na polu 7 bloków długości i 3 bloki szerokości przed graczem. */
 	public static void fangs(ServerLevel level, ServerPlayer player) {
 		float yaw = player.getYRot();
 		double rad = Math.toRadians(yaw);

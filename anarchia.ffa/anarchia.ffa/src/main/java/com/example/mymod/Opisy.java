@@ -18,6 +18,16 @@ import net.minecraft.world.item.component.ItemLore;
 public final class Opisy {
 	private static final int WIDTH = 40;
 	private static final Map<String, String[]> OPISY = new HashMap<>();
+	/** Nowy styl opisu (jak na serwerze): {skąd przedmiot, opis ze znacznikami kolorów}. Bez cooldownów. */
+	private static final Map<String, String[]> NOWE = new HashMap<>();
+	private static final Map<String, String[]> LISTY = new HashMap<>();
+	/** Kolory nazw przedmiotów (RGB) wg zrzutów i specyfikacji z serwera. */
+	private static final Map<String, Integer> KOLORY = new HashMap<>();
+
+	/** Kolor nazwy przedmiotu albo null (domyślny). */
+	public static Integer nameColor(String id) {
+		return KOLORY.get(id);
+	}
 
 	private Opisy() {
 	}
@@ -26,8 +36,128 @@ public final class Opisy {
 		OPISY.put(id, new String[] { co, uzycie, uwagi });
 	}
 
+	/**
+	 * Opis w nowym stylu: zdanie o pochodzeniu (białe), pusta linia i opis działania.
+	 * W opisie kolory zaznaczasz znacznikami: &lt;g&gt;zielony&lt;/&gt;, &lt;r&gt;czerwony&lt;/&gt;, &lt;b&gt;niebieski&lt;/&gt;, &lt;y&gt;żółty&lt;/&gt;.
+	 */
+	private static void nowy(String id, String skad, String opis) {
+		NOWE.put(id, new String[] { skad, opis });
+	}
+
+	/** Opis w stylu "lista": każda podana linia to osobny wiersz (szary, znaczniki kolorów jak wyżej, &lt;w&gt; = biały). */
+	private static void lista(String id, String... linie) {
+		LISTY.put(id, linie);
+	}
+
+	private static ItemLore nowyLore(String[] o) {
+		List<Component> lines = new ArrayList<>();
+		wrapColored(lines, "Jest to przedmiot zdobyty podczas " + o[0] + "!", ChatFormatting.WHITE);
+		lines.add(Component.literal(" "));
+		wrapColored(lines, o[1], ChatFormatting.WHITE);
+		return new ItemLore(lines);
+	}
+
+	/** Zawija tekst ze znacznikami kolorów (szerokość liczona bez znaczników). */
+	private static MutableComponent startLine(String prefix) {
+		MutableComponent c = Component.empty();
+		if (!prefix.isEmpty()) {
+			c.append(Component.literal(prefix).withStyle(ChatFormatting.GRAY).withStyle(st -> st.withItalic(false)));
+		}
+		return c;
+	}
+
+	private static void wrapColored(List<Component> out, String text, ChatFormatting base) {
+		wrapColored(out, text, base, "");
+	}
+
+	private static void wrapColored(List<Component> out, String text, ChatFormatting base, String prefix) {
+		MutableComponent cur = startLine(prefix);
+		int len = prefix.length();
+		ChatFormatting color = base;
+		for (String word : text.split(" ")) {
+			// kolor obowiązuje od znacznika otwierającego do zamykającego (słowa mogą go przenosić)
+			StringBuilder plain = new StringBuilder();
+			java.util.List<Object[]> parts = new ArrayList<>();
+			String w = word;
+			StringBuilder seg = new StringBuilder();
+			ChatFormatting segColor = color;
+			int i = 0;
+			while (i < w.length()) {
+				if (w.startsWith("</>", i)) {
+					if (seg.length() > 0) {
+						parts.add(new Object[] { seg.toString(), segColor });
+						seg.setLength(0);
+					}
+					color = base;
+					segColor = color;
+					i += 3;
+				} else if (w.charAt(i) == '<' && i + 2 < w.length() && w.charAt(i + 2) == '>') {
+					if (seg.length() > 0) {
+						parts.add(new Object[] { seg.toString(), segColor });
+						seg.setLength(0);
+					}
+					color = switch (w.charAt(i + 1)) {
+						case 'g' -> ChatFormatting.GREEN;
+						case 'r' -> ChatFormatting.RED;
+						case 'b' -> ChatFormatting.AQUA;
+						case 'y' -> ChatFormatting.YELLOW;
+						case 'w' -> ChatFormatting.WHITE;
+						case 'm' -> ChatFormatting.LIGHT_PURPLE;
+						case 'a' -> ChatFormatting.AQUA;
+						default -> base;
+					};
+					segColor = color;
+					i += 3;
+				} else {
+					seg.append(w.charAt(i));
+					plain.append(w.charAt(i));
+					i++;
+				}
+			}
+			if (seg.length() > 0) {
+				parts.add(new Object[] { seg.toString(), segColor });
+			}
+			if (len > prefix.length() && len + 1 + plain.length() > WIDTH) {
+				out.add(cur);
+				cur = startLine(prefix);
+				len = prefix.length();
+			}
+			if (len > prefix.length()) {
+				cur.append(Component.literal(" ").withStyle(ChatFormatting.WHITE).withStyle(st -> st.withItalic(false)));
+				len++;
+			}
+			for (Object[] p : parts) {
+				cur.append(Component.literal((String) p[0]).withStyle((ChatFormatting) p[1]).withStyle(st -> st.withItalic(false)));
+			}
+			len += plain.length();
+		}
+		if (len > prefix.length()) {
+			out.add(cur);
+		}
+	}
+
 	/** Opis przedmiotu o danym id (np. "kosa") albo null, gdy nie ma. */
 	public static ItemLore lore(String id) {
+		String[] li = LISTY.get(id);
+		if (li != null) {
+			List<Component> lines = new ArrayList<>();
+			for (String l : li) {
+				if (l.isBlank()) {
+					lines.add(Component.literal(" "));
+				} else {
+					if (l.startsWith("» ")) {
+						wrapColored(lines, l.substring(2), ChatFormatting.GRAY, "» ");
+					} else {
+						wrapColored(lines, l, ChatFormatting.GRAY);
+					}
+				}
+			}
+			return new ItemLore(lines);
+		}
+		String[] nw = NOWE.get(id);
+		if (nw != null) {
+			return nowyLore(nw);
+		}
 		String[] o = OPISY.get(id);
 		if (o == null) {
 			o = fallback(id);
@@ -161,6 +291,143 @@ public final class Opisy {
 				"Zarzuć wędkę na byt.", "Zakaz trwa jeszcze 5 s po uwolnieniu.");
 		put("jajko_zmutowanego_creepera", "Przywołuje creepera, który nie niszczy bloków, a każdemu w pobliżu zadaje 50% jego maksymalnego HP.",
 				"Prawy klik.", "Zużywalne.");
+		// --- Specyfikacja eventówek (Walentynki 2026 ... Szkolne 2026): nazwy i opisy 1:1 ze screenów ---
+		int mg = 0xFF55FF, aq = 0x55FFFF, rd = 0xFF5555, gr = 0x55FF55;
+		KOLORY.put("rog_jednorozca", mg);
+		KOLORY.put("cudowna_latarnia", mg);
+		KOLORY.put("wodny_trojzab", aq);
+		KOLORY.put("chydro_klatka", aq);
+		KOLORY.put("balonik_z_helem", aq);
+		KOLORY.put("blok_widmo", rd);
+		KOLORY.put("zupka_wampira", rd);
+		KOLORY.put("wampirze_jablko", rd);
+		KOLORY.put("totem_ulaskawienia", mg);
+		KOLORY.put("splesniala_kanapka", gr);
+		KOLORY.put("zatruty_olowek", gr);
+		KOLORY.put("rozdzka_iluzjonisty", mg);
+		KOLORY.put("wata_cukrowa", aq);
+		KOLORY.put("lopata_grincha", gr);
+		KOLORY.put("cieple_mleko", 0x5555FF);
+		KOLORY.put("roza_kupidyna", rd);
+		KOLORY.put("zatruty_trunek", 0x00AA00);
+		KOLORY.put("boski_topor", aq);
+		KOLORY.put("jajko_zmutowanego_creepera", gr);
+		KOLORY.put("wzmocniona_elytra", 0xAA00AA);
+		KOLORY.put("turbo_trap", gr);
+		KOLORY.put("piernik", 0xFFAA00);
+		KOLORY.put("arcus_magnus", gr);
+		KOLORY.put("rozgotowana_kukurydza", gr);
+		KOLORY.put("parasol", 0xFFFF55);
+		KOLORY.put("excalibur", 0xFFFF55);
+		KOLORY.put("wedka_nielota", 0xAA00AA);
+		KOLORY.put("kostka_rubika", 0xFFFF55);
+		KOLORY.put("lizak", 0xFF55FF);
+		KOLORY.put("marchewkowa_kusza", 0xFFAA00);
+		KOLORY.put("kroliczy_miecz", 0x00AAAA);
+		KOLORY.put("siekiera_grincha", 0x00AA00);
+		KOLORY.put("wedka_gwardiana", 0x00AAAA);
+		KOLORY.put("marchewkowy_miecz", 0xFFAA00);
+		KOLORY.put("luk_kupidyna", 0xAA0000);
+		KOLORY.put("sakiewka", gr);
+		KOLORY.put("dynamit", 0xAA0000);
+		KOLORY.put("bomba_maksima", 0xAA00AA);
+		KOLORY.put("ksiega_wampiryzmu", 0xFFFF55);
+		KOLORY.put("ksiega_ulaskawienia", 0xFFFF55);
+		KOLORY.put("anarchia_korona", 0xFFAA00);
+		KOLORY.put("serce", 0xAA00AA);
+		KOLORY.put("piekielny_miecz", rd);
+		KOLORY.put("smoczy_miecz", mg);
+		KOLORY.put("ender_rozszerzenie", 0xAA00AA);
+
+		lista("ksiega_wampiryzmu", "Wampiryzm I", " ", "<g>Zaklęcie specjalne!</>",
+				"Może zostać nałożony na <g>miecz</>!", "Masz szansę na odzyskanie części zdrowia z zadanych <r>obrażeń</>!");
+		lista("ksiega_ulaskawienia", "Ułaskawienie I", " ", "<g>Zaklęcie specjalne!</>",
+				"Może zostać nałożony na <g>uzbrojenie</>", "Przedmiot z tym zaklęciem nie zniknie po śmierci");
+		lista("anarchia_korona", "<y>Ten przedmiot jest wyjątkowy!</>",
+				"» Na serwerze znajdują się tylko jedna taka korona! Która nigdy nie zostanie zniszczona.", " ",
+				"» <y>Zalety przedmiotu:</>", "<w>Stałe efekty:</>", "<w>- Szybkość II</>", "<w>- Odporność na ogień I</>",
+				"<w>- Siła II</>", "<w>- Odporność III</>", "<w>- Szczęście I</>");
+		lista("serce", "» Jest to przedmiot z: <w>eventu walentynkowego (2026)</>", " ",
+				"» Uderz nim w przeciwnika, aby złamać jego <m>serduszko</>!");
+		lista("piekielny_miecz", "» Po uderzeniu przeciwnika podpalasz go <r>piekielnym ogniem</>, który ignoruje <w>odporności na ogień</>!");
+		lista("smoczy_miecz", "» Posiada on możliwość strzelania <m>perłami kresu</>");
+		lista("ender_rozszerzenie", "» Pozwala rozszerzyć enderchesta o <m>dodatkowe 9 slotów</>!", " ",
+				"» <r>Uwaga!</> Maksymalnie możesz <w>rozszerzyć enderchesta</> tylko o trzy dodatkowe linie!");
+
+		lista("siekiera_grincha", "» Jest to przedmiot z: <w>eventu świątecznego (2023)</>", " ",
+				"» Po <g>uderzeniu</> strzela piorun w przeciwnika zabierając mu <r>30%</> jego życia! <w>Umiejętność</> działa raz na 1 minutę.");
+		lista("wedka_gwardiana", "» Jest to przedmiot zdobyty podczas <w>Wydarzenia Wakacyjnego 2026!</>", " ",
+				"» Zarzuć wędkę, aby wystawić <a>Strażnika Głębin</>, który w promieniu <a>6 kratek</> nakłada na wrogów <w>zmęczenie kopania II</>.", " ",
+				"» Strażnik trzyma się żyłki, więc musisz cały czas trzymać wędkę w ręce, inaczej efekt zniknie.",
+				"» Da się go zabić, ale efekt trwa jeszcze <w>3 sekundy</>.");
+		lista("marchewkowy_miecz", "» Dzięki niemu możesz <a>zamrozić</> przeciwnika po <r>uderzeniu</> na <g>sekundę</>!", " ",
+				"» Przedmiot z <y>EVENTU WIELKANOCNEGO!</>");
+		lista("luk_kupidyna", " ", "<m>Specjalny przedmiot!</>", "Masz szansę, że trafiony przez Ciebie gracz zostanie <m>oślepiony</>!");
+		lista("sakiewka", "» Posiadając ten przedmiot w ekwipunku po <r>zabiciu</> dowolnego <w>gracza</> jego przedmioty trafiają do twojej <g>sakiewki</>!");
+		lista("dynamit", "» Ten przedmiot umożliwi tobie zniszczenie skały macierzystej! Wystarczy kliknąć tylko <r>prawy</> przycisk!");
+		lista("bomba_maksima", "» Po wystrzeleniu wybucha w okolicy i niszczy każdy możliwy blok oprócz <w>skały macierzystej</>!");
+
+		lista("rozgotowana_kukurydza", "» Jest to przedmiot zdobyty z <w>wydarzenia wakacyjnego 2024</>", " ",
+				"» Wystrzeliwuje magiczny pocisk, który niszczy zbroję oraz zadaje obrażenia w miejscu wybuchu.");
+		lista("parasol", "» Jest to przedmiot zdobyty z <w>wydarzenia wakacyjnego 2024</>", " ",
+				"» Po użyciu tego przedmiotu odrzucasz wszystkich przeciwników w okolicy!");
+		lista("wedka_nielota", "» Wędka nielota była do zdobycia <w>w 2024 roku</> podczas <g>dnia dziecka</>", " ",
+				"» Po złapaniu gracza na haczyk nie może on odlecieć <m>elytrą</>!");
+		lista("kostka_rubika", "» Kostka rubika była do zdobycia w 2024 roku podczas <g>dnia dziecka</>", " ",
+				"» Uderz gracza, aby jego ekwipunek został <w>przemieszany</>!");
+		lista("lizak", "Przedmiot zdobyty w <w>dzień dziecka</>!", "» Trzymaj go w ręce aby otrzymywać:", "<w>- Efekt SIŁY 1</>");
+		lista("marchewkowa_kusza", "» Jest to przedmiot z <w>wielkanocnego wydarzenia z</> <y>2024 roku</>!", " ",
+				"» Ta <g>niezwykła</> kusza zapewnia ci zdumiewającą zdolność przyciągania do siebie <y>graczy</>, tworząc zupełnie nowe możliwości eksploracji i walki!");
+		lista("kroliczy_miecz", "» Jest to przedmiot z <w>wydarzenia wielkanocnego z 2024 roku</>", " ",
+				"» Po uderzeniu przeciwnika blokuje możliwość skakania na 4 sekundy!");
+
+		lista("zatruty_trunek", "» Jest to przedmiot zdobyty podczas <w>wydarzenia pirackiego 2026!</>", " ",
+				"» Po rzuceniu na ziemię, uwalnia <y>mgiełkę</>, która nakłada <g>truciznę</> <w>i spowolnienie</> na pobliskich graczy przez <r>kilkadziesiąt</> sekund.");
+		lista("boski_topor", "» Jest to przedmiot z: <w>specjalnego wydarzenia (2025)</>", " ",
+				"» Po <w>kliknięciu</> prawym przyciskiem aktywujesz <y>potężną falę uderzeniową</>, która zapewnia Tobie <r>nieśmiertelność</>!");
+		lista("jajko_zmutowanego_creepera", "» Jest to przedmiot zdobyty podczas <w>specjalnego wydarzenia marcowego 2025!</>", " ",
+				"» Prawym kliknięciem w jajko przywołujesz <w>potężnego creepera, który po</> <r>wybuchu</> zadaje <y>ogromne</> obrażenia.");
+		lista("wzmocniona_elytra", "» Jest to przedmiot zdobyty podczas <w>Wielkanocnego Wydarzenia 2025!</>", " ",
+				"» Po naładowaniu elytry do <w>100%</>, zyskujesz <r>potężną moc</>, która przy uderzeniu w ziemię uwolni się, oddziałując na pobliskich graczy!");
+		lista("turbo_trap", "» Jest to przedmiot zdobyty podczas <w>Wielkanocnego Wydarzenia 2025!</>", " ",
+				"» Podczas wystrzelenia Turbotrapu <w>budujesz prostą pułapkę</> w miejscu eksplozji!");
+		lista("piernik", "» Jest to przedmiot z: <w>eventu świątecznego (2024)</>", " ",
+				"» Po zjedzeniu <y>piernika</> otrzymujesz efekt <g>szybkości kopania 10</>!");
+		lista("arcus_magnus", "» Jest to przedmiot zdobyty podczas <w>Wydarzenia Halloweenowego 2026!</>", " ",
+				"» Łuk, który pozwala na <y>niszczycielskie</> combo! Po trafieniu przeciwnika zadajesz mu <r>ogromne obrażenia</>, które zwiększają się z każdym trafieniem!");
+
+		lista("rog_jednorozca", "Jest to przedmiot z:", "eventu walentynkowego (2026)", " ",
+				"Po użyciu przywołujesz jednorożca, którym możesz jeździć! Niszczy bloki na swojej drodze! Ogłusza graczy, na których wpadniesz!");
+		lista("cudowna_latarnia", "» Przedmiot z świątecznego wydarzenia 2025", " ",
+				"» Po postawieniu otrzymujesz:", "» Regenerację V (20s)", "» Absorpcję VI (10s)", "» Siłę II (10s)", " ",
+				"» Fontanna pozostanie aktywna przez 30 sekund!", "» Efekty działają w zasięgu 30 kratek", "» Zniszczenie fontanny usuwa efekty.");
+		lista("wodny_trojzab", "» Jest to przedmiot zdobyty podczas wydarzenia wakacyjnego 2025!", " ",
+				"» Po rzuceniu trójzębem w miejsce uderzenia uderza piorun, który zadaje obrażenia i odpycha pobliskich przeciwników!", " ",
+				"» Klikając SHIFT możesz się wystrzelić w dowolnym miejscu!", " ", "Trwałość: 884");
+		lista("chydro_klatka", "» Jest to przedmiot zdobyty podczas wydarzenia wakacyjnego 2025!", " ",
+				"» Po użyciu wystrzeliwuje pocisk, który tworzy wodną klatkę więżącą czas przeciwników w miejscu!");
+		lista("balonik_z_helem", "» Jest to przedmiot zdobyty podczas Dnia Dziecka 2025!", " ",
+				"» Po aktywacji unosi się, niszcząc wszystkie bloki znajdujące się nad nim!");
+		lista("blok_widmo", "» Jest to przedmiot zdobyty podczas Dnia Dziecka 2025!", " ",
+				"» Po postawieniu na ziemi uwalnia energię, która obniża maksymalny limit serc pobliskim graczom na określony czas.");
+		lista("zupka_wampira", "» Jest to przedmiot zdobyty podczas Wydarzenia Halloweenowego 2026!", " ",
+				"» Po kliknięciu leczy cię do pełnego HP!");
+		lista("wampirze_jablko", "» Jest to przedmiot zdobyty podczas Wydarzenia Halloweenowego 2026!", " ",
+				"» Po zjedzeniu otrzymujesz na krótki czas Siłę II!");
+		lista("totem_ulaskawienia", "» Jest to przedmiot zdobyty podczas Wydarzenia Halloweenowego 2026!", " ",
+				"» Trzymając go po śmierci nie stracisz swoich przedmiotów!");
+		lista("splesniala_kanapka", "» Jest to przedmiot zdobyty podczas Wydarzenia Szkolnego 2026!", " ",
+				"» Po uderzeniu przeciwnika zarazisz go chorobą!");
+		lista("zatruty_olowek", "» Jest to przedmiot zdobyty podczas Wydarzenia Szkolnego 2026!", " ",
+				"» Po uderzeniu przeciwnika otrzymuje on negatywne efekty!");
+		lista("wata_cukrowa", "Jest to przedmiot zdobyty podczas Wydarzenia Szkolnego 2026!", " ",
+				"Po użyciu przywraca naprawę jednego z elementów twojej zbroi do pełnej trwałości.");
+		nowy("rozga", "Wydarzenia Mikołajkowego 2026", "<r>Odrzuca</> z potężną siłą niegrzecznych graczy!");
+		nowy("cieple_mleko", "Wydarzenia Mikołajkowego 2026", "Po wypiciu usuwa wszystkie <r>negatywne efekty</>! Również posiada mechanikę stakowania");
+		lista("roza_kupidyna", "» Przedmiot zdobyty w <w>walentynki w 2026 roku</>!",
+				"» Trzymaj go w ręce aby otrzymywać:",
+				"<w>- Efekt odporności 1</>", "<w>- Efekt regeneracji 2</>", "<w>+5 dodatkowych serc</>");
+		nowy("lopata_grincha", "Wydarzenia Mikołajkowego 2026", "Po <g>uderzeniu</> przeciwnika zaczyna się on <r>kręcić</> co sekundę przez 4 sekundy!");
 		put("rozga", "Trafiony byt dostaje Odrzut V (mocno odlatuje), a ty Powolne opadanie na 5 s.",
 				"Uderz przeciwnika.", "Bez cooldownu.");
 		put("smoczy_miecz", "Miecz z Ostrością V i Aspektem ognia II. Wystrzeliwuje perłę Endermana.",

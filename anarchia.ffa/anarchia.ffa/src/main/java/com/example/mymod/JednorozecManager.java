@@ -43,6 +43,7 @@ public final class JednorozecManager {
 	}
 
 	private static final List<Ride> RIDES = new ArrayList<>();
+	private static final java.util.Map<java.util.UUID, Long> LAST_STUN = new java.util.HashMap<>();
 
 	private JednorozecManager() {
 	}
@@ -90,6 +91,16 @@ public final class JednorozecManager {
 				r.horse.discard();
 				it.remove();
 				continue;
+			}
+			// Ogłusza graczy, na których wpadniesz (czas ogłuszenia nie podany w specyfikacji: 3 s jak przy Kostce Rubika).
+			long nowT = r.level.getGameTime();
+			for (net.minecraft.world.entity.player.Player victim : r.level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,
+					r.horse.getBoundingBox().inflate(0.6), p -> p.isAlive() && !p.isSpectator() && p != rider)) {
+				Long last = LAST_STUN.get(victim.getUUID());
+				if (last == null || nowT - last >= 100) {
+					LAST_STUN.put(victim.getUUID(), nowT);
+					Eventowki46Handler.freeze(victim, 3 * 20);
+				}
 			}
 			if (r.horse.horizontalCollision && r.level.getGameTime() - r.lastBreak >= 5) {
 				r.lastBreak = r.level.getGameTime();

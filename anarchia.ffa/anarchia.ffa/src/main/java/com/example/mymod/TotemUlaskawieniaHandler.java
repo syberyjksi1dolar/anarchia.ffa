@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Totem Ułaskawienia: trzymany w lewej ręce. Gdy umierasz, normalnie giniesz,
+ * Totem Wskrzeszenia: trzymany w ręce (głównej lub lewej). Gdy umierasz, normalnie giniesz,
  * ale nie tracisz przedmiotów (wracają po odrodzeniu), a totem się zużywa.
  */
 public final class TotemUlaskawieniaHandler {
@@ -24,8 +24,9 @@ public final class TotemUlaskawieniaHandler {
 
 	public static void initialize() {
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
-			if (entity instanceof ServerPlayer player && player.getOffhandItem().is(ModItems.TOTEM_ULASKAWIENIA)) {
-				player.getOffhandItem().shrink(1); // totem się zużywa
+			if (entity instanceof ServerPlayer player && (player.getOffhandItem().is(ModItems.TOTEM_ULASKAWIENIA)
+					|| player.getMainHandItem().is(ModItems.TOTEM_ULASKAWIENIA))) {
+				(player.getMainHandItem().is(ModItems.TOTEM_ULASKAWIENIA) ? player.getMainHandItem() : player.getOffhandItem()).shrink(1); // totem się zużywa
 				List<ItemStack> saved = new ArrayList<>();
 				int size = player.getInventory().getContainerSize();
 				for (int i = 0; i < size; i++) {

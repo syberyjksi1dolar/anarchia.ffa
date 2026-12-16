@@ -60,7 +60,7 @@ public final class Eventowki46Handler {
 		NO_JUMP.put(target, target.level().getGameTime() + ticks);
 	}
 
-	private static void freeze(LivingEntity target, int ticks) {
+	static void freeze(LivingEntity target, int ticks) {
 		EffectUtil.give(target, "slowness", ticks, 6); // Spowolnienie VII: stoi w miejscu
 		noJump(target, ticks);
 	}
@@ -90,7 +90,7 @@ public final class Eventowki46Handler {
 				EffectUtil.give(target, "nausea", 20 * 20, 0);
 				player.getCooldowns().addCooldown(stack, 120 * 20);
 			} else if (stack.is(ModItems.MARCHEWKOWY_MIECZ) && !player.getCooldowns().isOnCooldown(stack)) {
-				freeze(target, 3 * 20);
+				freeze(target, 20); // zamrożenie na sekundę wg opisu
 				player.getCooldowns().addCooldown(stack, 30 * 20);
 			} else if (stack.is(ModItems.LOPATA_GRINCHA) && !player.getCooldowns().isOnCooldown(stack)) {
 				// 4 s: unieruchomienie + pełny obrót (360°) wokół własnej osi co sekundę.
@@ -99,7 +99,7 @@ public final class Eventowki46Handler {
 				SPIN.put(target, target.level().getGameTime() + 4 * 20L);
 				player.getCooldowns().addCooldown(stack, 30 * 20);
 			} else if (stack.is(ModItems.KROLICZY_MIECZ) && !player.getCooldowns().isOnCooldown(stack)) {
-				noJump(target, 6 * 20); // nie może skakać
+				noJump(target, 4 * 20); // nie może skakać (4 sekundy wg opisu)
 				player.getCooldowns().addCooldown(stack, 60 * 20);
 			}
 			return InteractionResult.PASS;

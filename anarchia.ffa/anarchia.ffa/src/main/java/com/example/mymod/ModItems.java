@@ -28,7 +28,7 @@ public class ModItems {
 			new Item.Properties().stacksTo(1));
 
 	public static final Item WODNY_TROJZAB = register("wodny_trojzab", WodnyTrojzabItem::new,
-			new Item.Properties().stacksTo(1));
+			new Item.Properties().durability(884));
 
 
 	public static final Item PLATEK_SNIEGU = register("platek_sniegu", Item::new,
@@ -517,6 +517,11 @@ public class ModItems {
 		net.minecraft.world.item.component.ItemLore opis = Opisy.lore(name);
 		if (opis != null) {
 			settings.component(DataComponents.LORE, opis);
+		}
+		Integer kolor = Opisy.nameColor(name);
+		if (kolor != null) {
+			settings.component(DataComponents.ITEM_NAME, net.minecraft.network.chat.Component.translatable("item.mymod." + name)
+					.withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(kolor)));
 		}
 		T item = itemFactory.apply(settings.setId(itemKey));
 		Registry.register(BuiltInRegistries.ITEM, itemKey, item);

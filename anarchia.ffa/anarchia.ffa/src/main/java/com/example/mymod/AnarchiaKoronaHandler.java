@@ -26,11 +26,11 @@ public final class AnarchiaKoronaHandler {
 	}
 
 	private static final List<Buff> BUFFS = List.of(
-			new Buff("strength", 2),         // Siła III
-			new Buff("resistance", 3),       // Odporność IV
-			new Buff("luck", 1),             // Szczęście II
+			new Buff("strength", 1),         // Siła II
+			new Buff("resistance", 2),       // Odporność III
+			new Buff("luck", 0),             // Szczęście I
 			new Buff("fire_resistance", 0),  // Odporność na ogień
-			new Buff("speed", 3));           // Szybkość IV
+			new Buff("speed", 1));           // Szybkość II
 
 	private AnarchiaKoronaHandler() {
 	}
