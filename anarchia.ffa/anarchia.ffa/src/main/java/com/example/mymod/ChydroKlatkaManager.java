@@ -285,7 +285,7 @@ public final class ChydroKlatkaManager {
 			if (ready != null && ready > now) {
 				pct = 100.0 * (1.0 - (double) (ready - now) / ChydroKlatkaItem.COOLDOWN_TICKS);
 			}
-			p.displayClientMessage(net.minecraft.network.chat.Component.literal("Wyrzutnia załadowana w ")
+			p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Wyrzutnia załadowana w ")
 					.withStyle(net.minecraft.ChatFormatting.WHITE)
 					.append(net.minecraft.network.chat.Component.literal(String.format("%.2f%%", pct)).withStyle(net.minecraft.ChatFormatting.AQUA)), true);
 		}
