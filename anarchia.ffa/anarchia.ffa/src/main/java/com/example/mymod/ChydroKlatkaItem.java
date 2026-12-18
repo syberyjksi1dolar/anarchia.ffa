@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Chydro: prawy klik wystrzeliwuje kulę ognistą jak ghast (bez wybuchu, nie niszczy bloków).
- * Tam, gdzie kula trafi, powstaje klatka z niebieskiego koralowca (6 x 9, 6 bloków w dół) na 15 sekund.
+ * Tam, gdzie kula trafi, powstaje kula o średnicy 21 bloków (niebieska glazurowana terakota) na 15 sekund.
  * Przedmiot jest nieskończony, cooldown: 1 minuta.
  */
 public class ChydroKlatkaItem extends Item {
@@ -47,6 +47,7 @@ public class ChydroKlatkaItem extends Item {
 
 		// Przedmiot jest nieskończony: nie zużywa się, tylko ma cooldown.
 		player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
+		ChydroKlatkaManager.markUsed(player, serverLevel.getGameTime() + COOLDOWN_TICKS);
 		return InteractionResult.SUCCESS;
 	}
 }

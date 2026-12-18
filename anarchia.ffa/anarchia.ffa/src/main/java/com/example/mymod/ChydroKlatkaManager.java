@@ -35,26 +35,29 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * Chydro klatka: klatka (6 x 9, 6 bloków w dół od trafienia (trafienie na Y -2 → podłoga na Y -8)) na 15 sekund.
- * Ściany i sufit są ze zwykłego szkła, podłoga i wszystkie bloki-przeszkody w środku z niebieskiego koralowca.
+ * Chydro klatka: po trafieniu powstaje kula o średnicy 21 bloków na 15 sekund.
+ * Powłoka kuli (ściany, podłoga, sufit i dach) jest z niebieskiej glazurowanej terakoty, a bloki-przeszkody
+ * w środku zamieniają się w jasnoniebieską terakotę.
  *
- * Zasady wewnątrz klatki:
- *  - właściciel (ten, kto użył chydro) może niszczyć bloki w środku i na podłodze, ale nie ściany ani sufit,
+ * Zasady wewnątrz kuli:
+ *  - każdy może niszczyć bloki w środku (ale nie powłokę),
  *  - właściciel może stawiać tylko zwykłe pajęczyny (działają normalnie),
- *  - nikt inny nie może niczego niszczyć ani stawiać,
+ *  - nikt inny nie może niczego stawiać,
  *  - po 15 sekundach wszystkie podmienione bloki wracają do poprzednich.
  */
 public final class ChydroKlatkaManager {
 	public static final int DURATION_TICKS = 15 * 20; // 15 sekund
 
-	/** Ile bloków w dół od miejsca trafienia sięga klatka. */
-	private static final int DEPTH_BELOW = 6;
-
-	private static final int WIDTH = 16; // oś X
-	private static final int LENGTH = 16; // oś Z
-	private static final int HEIGHT = 16; // oś Y
+	private static final int DIAMETER = 21;                 // kula 21 x 21 x 21
+	private static final double RADIUS = DIAMETER / 2.0;    // 10,5
 
 	private static final List<Cage> CAGES = new ArrayList<>();
+	private static final Map<UUID, Long> READY_AT = new java.util.HashMap<>();
+
+	/** Zapamiętuje, kiedy wyrzutnia będzie znowu gotowa (do napisu „załadowana w X%”). */
+	public static void markUsed(Player player, long readyAt) {
+		READY_AT.put(player.getUUID(), readyAt);
+	}
 
 	/** Wystrzelona kula ognista, która po trafieniu zamieni się w klatkę. */
 	private record Shot(ServerLevel level, LargeFireball fireball, UUID owner, Vec3 start) {
@@ -72,10 +75,15 @@ public final class ChydroKlatkaManager {
 		final UUID owner;
 		final long expiresAt;
 		final int minX, maxX, minY, maxY, minZ, maxZ;
+		final double cx, cy, cz;
 		final Map<BlockPos, BlockState> originals = new LinkedHashMap<>();
 		final List<BlockPos> walls = new ArrayList<>(); // szkło do odbudowy po wybuchach
 
-		Cage(ServerLevel level, UUID owner, long expiresAt, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
+		Cage(ServerLevel level, UUID owner, long expiresAt, int minX, int maxX, int minY, int maxY, int minZ, int maxZ,
+				double cx, double cy, double cz) {
+			this.cx = cx;
+			this.cy = cy;
+			this.cz = cz;
 			this.level = level;
 			this.owner = owner;
 			this.expiresAt = expiresAt;
@@ -87,17 +95,22 @@ public final class ChydroKlatkaManager {
 			this.maxZ = maxZ;
 		}
 
-		boolean contains(BlockPos p) {
-			return p.getX() >= minX && p.getX() <= maxX
-					&& p.getY() >= minY && p.getY() <= maxY
-					&& p.getZ() >= minZ && p.getZ() <= maxZ;
+		double dist(BlockPos p) {
+			double dx = p.getX() + 0.5 - cx;
+			double dy = p.getY() + 0.5 - cy;
+			double dz = p.getZ() + 0.5 - cz;
+			return Math.sqrt(dx * dx + dy * dy + dz * dz);
 		}
 
-		/** Ściany boczne i sufit. Podłoga (dolna warstwa) NIE jest tu liczona. */
+		/** Czy blok leży w kuli (powłoka + wnętrze). */
+		boolean contains(BlockPos p) {
+			return dist(p) <= RADIUS;
+		}
+
+		/** Powłoka kuli (ściany, podłoga, sufit i dach): zewnętrzna warstwa o grubości 1 bloku. */
 		boolean isWallOrCeiling(BlockPos p) {
-			return p.getX() == minX || p.getX() == maxX
-					|| p.getZ() == minZ || p.getZ() == maxZ
-					|| p.getY() == maxY;
+			double d = dist(p);
+			return d <= RADIUS && d > RADIUS - 1.0;
 		}
 	}
 
@@ -105,7 +118,10 @@ public final class ChydroKlatkaManager {
 	}
 
 	public static void initialize() {
-		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			showCharge(server);
+			tick();
+		});
 		// Przy wyłączaniu serwera przywracamy świat od razu, żeby nic nie zostało.
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> restoreAll());
 
@@ -122,59 +138,39 @@ public final class ChydroKlatkaManager {
 	}
 
 	public static void trap(ServerLevel level, BlockPos center, UUID owner) {
-		// Zakresy względem pozycji celu. Przy parzystym wymiarze nie da się wycentrować idealnie,
-		// więc klatka jest o jeden blok dalej w stronę +X.
-		int relMinX = -(WIDTH / 2);
-		int relMinZ = -(LENGTH / 2);
-		int relMinY = -1; // podłoga tuż pod celem
-
-		// Dół sięga 6 bloków w dół od miejsca trafienia, a klatka ma 16 bloków wysokości.
-		int bottomY = center.getY() - DEPTH_BELOW;
-		int topY = bottomY + HEIGHT - 1;
-
+		int r = DIAMETER / 2; // 10
 		Cage cage = new Cage(level, owner, level.getGameTime() + DURATION_TICKS,
-				center.getX() + relMinX, center.getX() + relMinX + WIDTH - 1,
-				bottomY, topY,
-				center.getZ() + relMinZ, center.getZ() + relMinZ + LENGTH - 1);
+				center.getX() - r, center.getX() + r,
+				center.getY() - r, center.getY() + r,
+				center.getZ() - r, center.getZ() + r,
+				center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5);
 
-		BlockState coral = ModBlocks.CHYDRO_KORAL.defaultBlockState();
-		BlockState glass = Blocks.GLASS.defaultBlockState();
+		BlockState inner = Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState();
+		BlockState shell = Blocks.BLUE_GLAZED_TERRACOTTA.defaultBlockState();
 
 		for (int x = cage.minX; x <= cage.maxX; x++) {
 			for (int z = cage.minZ; z <= cage.maxZ; z++) {
 				for (int y = cage.minY; y <= cage.maxY; y++) {
 					BlockPos pos = new BlockPos(x, y, z);
-					if (!level.isInWorldBounds(pos)) {
+					if (!level.isInWorldBounds(pos) || !cage.contains(pos)) {
 						continue;
 					}
 
-					boolean floor = y == cage.minY;
 					boolean wallOrCeiling = cage.isWallOrCeiling(pos);
 					BlockState old = level.getBlockState(pos);
 
 					BlockState replacement;
 					if (wallOrCeiling) {
-						// Ściany i sufit: zwykłe szkło.
-						replacement = glass;
-					} else if (floor) {
-						// Podłoga: niebieski koralowiec.
-						replacement = coral;
+						replacement = shell;   // powłoka: niebieska glazurowana terakota
 					} else if (!old.isAir()) {
-						// Wnętrze: tylko to, co jest przeszkodą, zamienia się w niebieski koralowiec.
-						replacement = coral;
+						replacement = inner;   // wnętrze: przeszkody to jasnoniebieska terakota
 					} else {
 						continue;
 					}
 
-					if (wallOrCeiling && old.is(Blocks.GLASS)) {
-						cage.walls.add(pos);
-					}
-
-					// Nie ruszamy: istniejącej klatki, bloków z zawartością (skrzynie itp.),
-					// bloków nie do zniszczenia (bedrock itd.), ani bloków, które już są właściwe.
-					if (old.is(ModBlocks.CHYDRO_KORAL)
-							|| old.is(ModBlocks.CHYDRO_PAJECZYNA)
-							|| old.is(replacement.getBlock())
+					// Nie ruszamy: bloków z zawartością (skrzynie itp.), bloków nie do zniszczenia
+					// (bedrock itd.) ani bloków, które już są właściwe.
+					if (old.is(replacement.getBlock())
 							|| level.getBlockEntity(pos) != null
 							|| old.getDestroySpeed(level, pos) < 0) {
 						continue;
@@ -203,13 +199,13 @@ public final class ChydroKlatkaManager {
 		return null;
 	}
 
-	/** Niszczenie bloków: tylko właściciel i tylko nie ściany/sufit. */
+	/** Niszczenie bloków: każdy może kopać w środku, ale nie powłokę kuli. */
 	private static boolean canBreak(Level level, Player player, BlockPos pos) {
 		Cage cage = findCage(level, pos);
 		if (cage == null) {
 			return true;
 		}
-		return cage.owner.equals(player.getUUID()) && !cage.isWallOrCeiling(pos);
+		return !cage.isWallOrCeiling(pos);
 	}
 
 	/** Stawianie bloków wewnątrz klatki: tylko właściciel i tylko pajęczyny. */
@@ -261,16 +257,37 @@ public final class ChydroKlatkaManager {
 		Iterator<Cage> it = CAGES.iterator();
 		while (it.hasNext()) {
 			Cage cage = it.next();
-			// Wybuchy (creeper, TNT itd.) nie rozwalają szkła: zepsute od razu odbudowujemy.
+			// Wybuchy (creeper, TNT itd.) nie rozwalają powłoki: zepsute od razu odbudowujemy.
 			for (BlockPos wall : cage.walls) {
-				if (!cage.level.getBlockState(wall).is(Blocks.GLASS)) {
-					cage.level.setBlock(wall, Blocks.GLASS.defaultBlockState(), Block.UPDATE_CLIENTS);
+				if (!cage.level.getBlockState(wall).is(Blocks.BLUE_GLAZED_TERRACOTTA)) {
+					cage.level.setBlock(wall, Blocks.BLUE_GLAZED_TERRACOTTA.defaultBlockState(), Block.UPDATE_CLIENTS);
 				}
 			}
 			if (cage.level.getGameTime() >= cage.expiresAt) {
 				restore(cage);
 				it.remove();
 			}
+		}
+	}
+
+	/** W ręce: napis „Wyrzutnia załadowana w X%” (co 5 tyków) wg stanu cooldownu. */
+	private static void showCharge(net.minecraft.server.MinecraftServer server) {
+		if (server.getTickCount() % 5 != 0) {
+			return;
+		}
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (!p.getMainHandItem().is(ModItems.CHYDRO_KLATKA)) {
+				continue;
+			}
+			long now = p.level().getGameTime();
+			Long ready = READY_AT.get(p.getUUID());
+			double pct = 100.0;
+			if (ready != null && ready > now) {
+				pct = 100.0 * (1.0 - (double) (ready - now) / ChydroKlatkaItem.COOLDOWN_TICKS);
+			}
+			p.displayClientMessage(net.minecraft.network.chat.Component.literal("Wyrzutnia załadowana w ")
+					.withStyle(net.minecraft.ChatFormatting.WHITE)
+					.append(net.minecraft.network.chat.Component.literal(String.format("%.2f%%", pct)).withStyle(net.minecraft.ChatFormatting.AQUA)), true);
 		}
 	}
 
@@ -285,10 +302,10 @@ public final class ChydroKlatkaManager {
 	private static void restore(Cage cage) {
 		for (Map.Entry<BlockPos, BlockState> entry : cage.originals.entrySet()) {
 			BlockPos pos = entry.getKey();
-			// Przywracamy tylko tam, gdzie nadal jest koralowiec albo szkło klatki,
+			// Przywracamy tylko tam, gdzie nadal jest terakota kuli,
 			// żeby nie nadpisać czegoś, co ktoś w międzyczasie postawił.
 			BlockState now = cage.level.getBlockState(pos);
-			if (now.is(ModBlocks.CHYDRO_KORAL) || now.is(Blocks.GLASS)) {
+			if (now.is(Blocks.LIGHT_BLUE_TERRACOTTA) || now.is(Blocks.BLUE_GLAZED_TERRACOTTA)) {
 				cage.level.setBlock(pos, entry.getValue(), Block.UPDATE_CLIENTS);
 			}
 		}
