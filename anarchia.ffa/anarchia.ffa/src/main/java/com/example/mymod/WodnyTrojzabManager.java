@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Logika Wodnego Trójzębu (torpeda i wystrzał z piorunem). */
 public final class WodnyTrojzabManager {
-	public static final int TORPEDO_COOLDOWN_TICKS = 2 * 20;       // 2 sekundy
+	public static final int TORPEDO_COOLDOWN_TICKS = 30 * 20;      // 30 sekund
 	public static final int THROW_COOLDOWN_TICKS = 2 * 60 * 20;    // 2 minuty
 	public static final double TORPEDO_SPEED = 2.5;                // siła torpedy
 	public static final float THROW_SPEED = 2.5F;                  // prędkość wystrzału
@@ -82,6 +82,14 @@ public final class WodnyTrojzabManager {
 		player.setDeltaMovement(look.scale(TORPEDO_SPEED));
 		player.hurtMarked = true; // wymusza wysłanie prędkości do gracza
 		player.resetFallDistance();
+		// animacja wirowania jak przy trójzębie z Riptide
+		try {
+			var spin = net.minecraft.world.entity.LivingEntity.class.getMethod("startAutoSpinAttack", int.class, float.class,
+					net.minecraft.world.item.ItemStack.class);
+			spin.invoke(player, 20, 0.0F, player.getMainHandItem());
+		} catch (Exception ignored) {
+			// bez animacji, ale wystrzał działa
+		}
 		level.playSound(null, player.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 1.0F);
 
 		TORPEDO_READY_AT.put(player.getUUID(), now + TORPEDO_COOLDOWN_TICKS);

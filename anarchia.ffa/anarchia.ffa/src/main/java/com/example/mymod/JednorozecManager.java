@@ -110,14 +110,15 @@ public final class JednorozecManager {
 	}
 
 	/** Rozwala obszar 4 x 4 x 4 tuż przed jednorożcem. */
+	/** Wjechanie w blok usuwa obszar 3x3x3 wokół uderzonego bloku (skała macierzysta zostaje). */
 	private static void smash(ServerLevel level, LivingEntity horse, ServerPlayer rider) {
 		double rad = Math.toRadians(horse.getYRot());
-		int fx = (int) Math.round(-Math.sin(rad) * 2.0);
-		int fz = (int) Math.round(Math.cos(rad) * 2.0);
-		BlockPos center = BlockPos.containing(horse.getX() + fx, horse.getY(), horse.getZ() + fz);
-		for (int dx = -1; dx <= 2; dx++) {
-			for (int dy = 0; dy < 4; dy++) {
-				for (int dz = -1; dz <= 2; dz++) {
+		int fx = (int) Math.round(-Math.sin(rad) * 1.5);
+		int fz = (int) Math.round(Math.cos(rad) * 1.5);
+		BlockPos center = BlockPos.containing(horse.getX() + fx, horse.getY() + 1.0, horse.getZ() + fz);
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dy = -1; dy <= 1; dy++) {
+				for (int dz = -1; dz <= 1; dz++) {
 					BlockPos pos = center.offset(dx, dy, dz);
 					BlockState state = level.getBlockState(pos);
 					if (state.isAir() || state.getDestroySpeed(level, pos) < 0) {

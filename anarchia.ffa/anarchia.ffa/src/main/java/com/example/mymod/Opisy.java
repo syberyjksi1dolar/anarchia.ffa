@@ -364,6 +364,9 @@ public final class Opisy {
 				"» Przedmiot z <y>EVENTU WIELKANOCNEGO!</>");
 		lista("luk_kupidyna", " ", "<m>Specjalny przedmiot!</>", "Masz szansę, że trafiony przez Ciebie gracz zostanie <m>oślepiony</>!");
 		lista("sakiewka", "» Posiadając ten przedmiot w ekwipunku po <r>zabiciu</> dowolnego <w>gracza</> jego przedmioty trafiają do twojej <g>sakiewki</>!");
+		KOLORY.put("kosa", 0xFFFFFF);
+		lista("kosa", "» Jest to przedmiot zdobyty podczas <w>Wydarzenia Halloweenowego 2026!</>", " ",
+				"» Uderz gracza, a oboje trafiacie do <m>innego wymiaru</> na 12 sekund. Inni gracze znikają, a ty dostajesz <a>szybkość</>, <y>pośpiech</> i <m>regenerację</>!");
 		lista("dynamit", "» Ten przedmiot umożliwi tobie zniszczenie skały macierzystej! Wystarczy kliknąć tylko <r>prawy</> przycisk!");
 		lista("bomba_maksima", "» Po wystrzeleniu wybucha w okolicy i niszczy każdy możliwy blok oprócz <w>skały macierzystej</>!");
 

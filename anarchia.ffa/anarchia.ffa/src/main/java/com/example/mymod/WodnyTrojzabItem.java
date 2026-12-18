@@ -12,8 +12,8 @@ import net.minecraft.world.level.Level;
  * Hydro Trójząb:
  *  - prawy klik: wystrzeliwuje trójząb, który po trafieniu w byt lub blok wywołuje piorun, zadaje obrażenia
  *    i odpycha pobliskich przeciwników (cooldown 2 minuty),
- *  - SHIFT + prawy klik: wystrzeliwuje ciebie w dowolnym miejscu (torpeda bez wody, cooldown 2 sekundy).
- * Trwałość 884: każde użycie zużywa 1 punkt.
+ *  - SHIFT + prawy klik: wystrzeliwuje ciebie w dowolnym miejscu (torpeda bez wody z animacją jak przy trójzębie, cooldown 30 sekund).
+ * Niezniszczalny (jak każda eventówka); trwałość 884 jest tylko wartością przedmiotu.
  */
 public class WodnyTrojzabItem extends Item {
 	public WodnyTrojzabItem(Properties properties) {
@@ -31,13 +31,6 @@ public class WodnyTrojzabItem extends Item {
 			used = WodnyTrojzabManager.tryTorpedo(serverLevel, serverPlayer);
 		} else {
 			used = WodnyTrojzabManager.tryThrow(serverLevel, serverPlayer);
-		}
-		if (used && !player.getAbilities().instabuild) {
-			net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
-			stack.setDamageValue(stack.getDamageValue() + 1);
-			if (stack.getMaxDamage() > 0 && stack.getDamageValue() >= stack.getMaxDamage()) {
-				stack.shrink(1);
-			}
 		}
 		return InteractionResult.SUCCESS;
 	}

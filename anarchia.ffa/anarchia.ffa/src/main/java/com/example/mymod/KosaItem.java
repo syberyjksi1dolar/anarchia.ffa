@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Kosa: prawy klik zamyka ciebie i byt przed tobą w klatce na 15 s (patrz KosaKlatkaManager). Cooldown 60 s. */
+/** Kosa: prawy klik zamyka ciebie i byt przed tobą na 12 s na polu 15x15 (granica świata, podłoga i sufit z bariery); wszystkie inne byty znikają. Cooldown 60 s. */
 public class KosaItem extends Item {
 	public static final int COOLDOWN_TICKS = 60 * 20;
 

@@ -11,13 +11,17 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -28,9 +32,9 @@ import net.minecraft.world.phys.Vec3;
  *  - właściciel dostaje Pośpiech V i Siłę I, zamknięty byt dostaje Ślepotę i Nudności.
  */
 public final class KosaKlatkaManager {
-	public static final int DURATION_TICKS = 15 * 20;
-	private static final int WIDTH = 6;
-	private static final int HEIGHT = 7;
+	public static final int DURATION_TICKS = 12 * 20;
+	private static final int WIDTH = 15; // granica świata 15x15
+	private static final int HEIGHT = 7; // podłoga i sufit z bloków bariery
 	private static final double REACH = 6.0;
 	private static final double MAX_DISTANCE = 3.5;
 
@@ -40,9 +44,14 @@ public final class KosaKlatkaManager {
 		final int minX, maxX, minY, maxY, minZ, maxZ;
 		final Map<BlockPos, BlockState> wallOriginals = new HashMap<>();
 		final Map<BlockPos, BlockState> interior = new HashMap<>();
+		final ServerPlayer owner;
+		final LivingEntity target;
+		final List<Entity> hidden = new ArrayList<>();
 
-		Cage(ServerLevel level, long expiresAt, int minX, int minY, int minZ) {
+		Cage(ServerLevel level, long expiresAt, int minX, int minY, int minZ, ServerPlayer owner, LivingEntity target) {
 			this.level = level;
+			this.owner = owner;
+			this.target = target;
 			this.expiresAt = expiresAt;
 			this.minX = minX;
 			this.maxX = minX + WIDTH - 1;
@@ -58,7 +67,7 @@ public final class KosaKlatkaManager {
 		}
 
 		boolean isWall(BlockPos p) {
-			return p.getX() == minX || p.getX() == maxX || p.getZ() == minZ || p.getZ() == maxZ || p.getY() == maxY || p.getY() == minY;
+			return p.getY() == maxY || p.getY() == minY; // tylko podłoga i sufit; ścian z bloków nie ma, jest granica świata
 		}
 	}
 
@@ -124,13 +133,13 @@ public final class KosaKlatkaManager {
 		int minX = (int) Math.floor(mid.x) - WIDTH / 2;
 		int minZ = (int) Math.floor(mid.z) - WIDTH / 2;
 		int minY = (int) Math.floor(Math.min(player.getY(), target.getY()));
-		Cage cage = new Cage(level, level.getGameTime() + DURATION_TICKS, minX, minY - 1, minZ); // minY - 1 = podłoga ze szkła
+		Cage cage = new Cage(level, level.getGameTime() + DURATION_TICKS, minX, minY - 1, minZ, player, target); // minY - 1 = podłoga z bariery
 		if (!cage.contains(player.blockPosition()) || !cage.contains(target.blockPosition())
 				|| cage.isWall(player.blockPosition()) || cage.isWall(target.blockPosition())) {
 			return false; // nie mieszczą się oboje w środku
 		}
 
-		BlockState glass = Blocks.GLASS.defaultBlockState();
+		BlockState glass = Blocks.BARRIER.defaultBlockState();
 		for (int x = cage.minX; x <= cage.maxX; x++) {
 			for (int z = cage.minZ; z <= cage.maxZ; z++) {
 				for (int y = cage.minY; y <= cage.maxY; y++) {
@@ -140,7 +149,7 @@ public final class KosaKlatkaManager {
 					}
 					if (cage.isWall(pos)) {
 						BlockState old = level.getBlockState(pos);
-						if (old.is(Blocks.GLASS) || level.getBlockEntity(pos) != null || old.getDestroySpeed(level, pos) < 0) {
+						if (old.is(Blocks.BARRIER) || level.getBlockEntity(pos) != null || old.getDestroySpeed(level, pos) < 0) {
 							continue;
 						}
 						cage.wallOriginals.put(pos, old);
@@ -153,8 +162,11 @@ public final class KosaKlatkaManager {
 		}
 		CAGES.add(cage);
 
-		EffectUtil.give(player, "haste", DURATION_TICKS, 4);    // Pośpiech V
-		EffectUtil.give(player, "strength", DURATION_TICKS, 0); // Siła I
+		EffectUtil.give(player, "speed", DURATION_TICKS, 1);        // Szybkość (poziom nie podany w opisie: II)
+		EffectUtil.give(player, "haste", DURATION_TICKS, 4);        // Pośpiech V
+		EffectUtil.give(player, "regeneration", DURATION_TICKS, 1); // Regeneracja (poziom nie podany w opisie: II)
+		startBorder(cage);
+		hideOthers(cage);
 		EffectUtil.give(target, "blindness", DURATION_TICKS, 0);
 		EffectUtil.give(target, "nausea", DURATION_TICKS, 0);
 		return true;
@@ -164,21 +176,77 @@ public final class KosaKlatkaManager {
 		Iterator<Cage> it = CAGES.iterator();
 		while (it.hasNext()) {
 			Cage cage = it.next();
-			if (cage.level.getGameTime() >= cage.expiresAt) {
+			// Koniec: upłynął czas albo zabito byt, którego zamknięto (granica znika, byty wracają).
+			if (cage.level.getGameTime() >= cage.expiresAt || !cage.target.isAlive() || cage.target.isRemoved()
+					|| !cage.owner.isAlive() || cage.owner.isRemoved()) {
 				restore(cage);
 				it.remove();
 				continue;
 			}
-			// Wybuchy nie rozwalają klatki: zniszczone szkło od razu wraca.
+			// Wybuchy nie rozwalają podłogi i sufitu: zniszczona bariera od razu wraca.
 			for (BlockPos wall : cage.wallOriginals.keySet()) {
-				if (!cage.level.getBlockState(wall).is(Blocks.GLASS)) {
-					cage.level.setBlock(wall, Blocks.GLASS.defaultBlockState(), Block.UPDATE_CLIENTS);
+				if (!cage.level.getBlockState(wall).is(Blocks.BARRIER)) {
+					cage.level.setBlock(wall, Blocks.BARRIER.defaultBlockState(), Block.UPDATE_CLIENTS);
 				}
+			}
+			if (cage.level.getGameTime() % 10 == 0) {
+				hideOthers(cage); // nowe byty też znikają
 			}
 		}
 	}
 
+	private static WorldBorder cageBorder(Cage cage) {
+		WorldBorder b = new WorldBorder();
+		b.setCenter(cage.minX + WIDTH / 2.0, cage.minZ + WIDTH / 2.0);
+		b.setSize(WIDTH);
+		return b;
+	}
+
+	/** Pokazuje obu graczom (tylko im) granicę świata 15x15 zamiast ścian. */
+	private static void startBorder(Cage cage) {
+		WorldBorder b = cageBorder(cage);
+		cage.owner.connection.send(new ClientboundInitializeBorderPacket(b));
+		if (cage.target instanceof ServerPlayer tp) {
+			tp.connection.send(new ClientboundInitializeBorderPacket(b));
+		}
+	}
+
+	/** Wszystkie inne byty znikają (dla dwóch graczy w klatce): zostajecie tylko wy. */
+	private static void hideOthers(Cage cage) {
+		var box = new net.minecraft.world.phys.AABB(cage.minX - 48, cage.minY - 48, cage.minZ - 48,
+				cage.maxX + 48, cage.maxY + 48, cage.maxZ + 48);
+		List<Entity> all = cage.level.getEntitiesOfClass(Entity.class, box, e -> e != cage.owner && e != cage.target);
+		if (all.isEmpty()) {
+			return;
+		}
+		int[] ids = new int[all.size()];
+		for (int i = 0; i < ids.length; i++) {
+			ids[i] = all.get(i).getId();
+			if (!cage.hidden.contains(all.get(i))) {
+				cage.hidden.add(all.get(i));
+			}
+		}
+		cage.owner.connection.send(new ClientboundRemoveEntitiesPacket(ids));
+		if (cage.target instanceof ServerPlayer tp) {
+			tp.connection.send(new ClientboundRemoveEntitiesPacket(ids));
+		}
+	}
+
 	private static void restore(Cage cage) {
+		// Granica znika, a ukryte byty wracają (ponowne śledzenie wysyła je graczom jeszcze raz).
+		if (!cage.owner.isRemoved()) {
+			cage.owner.connection.send(new ClientboundInitializeBorderPacket(cage.level.getWorldBorder()));
+		}
+		if (cage.target instanceof ServerPlayer tp && !tp.isRemoved()) {
+			tp.connection.send(new ClientboundInitializeBorderPacket(cage.level.getWorldBorder()));
+		}
+		for (Entity e : cage.hidden) {
+			if (!e.isRemoved()) {
+				cage.level.getChunkSource().removeEntity(e);
+				cage.level.getChunkSource().addEntity(e);
+			}
+		}
+		cage.hidden.clear();
 		// Postawione bloki znikają (wracają do tego, co było w środku na początku).
 		for (Map.Entry<BlockPos, BlockState> e : cage.interior.entrySet()) {
 			if (cage.level.getBlockState(e.getKey()) != e.getValue()) {
